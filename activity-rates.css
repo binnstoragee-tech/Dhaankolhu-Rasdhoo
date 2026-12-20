@@ -605,3 +605,119 @@ figure.activity-theme-cell[data-title="Fishing"] img { object-position: 50% 6%; 
     transition: opacity .9s cubic-bezier(.22, .68, 0, 1), transform .9s cubic-bezier(.22, .68, 0, 1);
   }
 }
+
+/* ==========================================================================
+   Experience + Accommodation carousels — one-by-one intro. END of file.
+   Each card fades in from a soft blur with a gentle scale-up, left to right
+   (~240ms apart), then its caption (title / price) fades in just after it.
+   No vertical movement, so the cards still stay on one line. Cards are
+   revealed once when the carousel scrolls into view (see activity-rates.js).
+   ========================================================================== */
+.ar-carousel-track .ar-card-preview {
+  opacity: 0;
+  filter: blur(14px);
+  transform: scale(.94);
+  transition: opacity 1.1s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms),
+              filter 1.1s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms),
+              transform 1.3s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms),
+              box-shadow .35s ease;
+  will-change: opacity, transform;
+}
+.ar-carousel-track .ar-card-preview.is-in { opacity: 1; filter: none; transform: none; will-change: auto; }
+.ar-carousel-track .ar-card-preview .ar-cap {
+  opacity: 0;
+  transition: opacity .9s ease calc(var(--d, 0ms) + .55s);
+}
+.ar-carousel-track .ar-card-preview.is-in .ar-cap { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .ar-carousel-track .ar-card-preview,
+  .ar-carousel-track .ar-card-preview .ar-cap { opacity: 1; filter: none; transform: none; transition: none; }
+}
+
+/* ==========================================================================
+   CLOSE "X" — iisang style sa lahat: simple dark circle + white X.
+   Walang brass ring/glow, walang rotate. Hover = bahagyang gaan lang ng kulay.
+   ========================================================================== */
+.booking-close, .excursion-gallery-close, .gallery-full-close, .highlight-expand-close,
+.ar-modal-x, .bd-close, #room-expand-close, #highlight-expand-close {
+  background: #17232a !important;
+  border: 0 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+  transition: background-color .25s ease !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .booking-close:hover, .excursion-gallery-close:hover, .gallery-full-close:hover, .highlight-expand-close:hover,
+  .ar-modal-x:hover, .bd-close:hover, #room-expand-close:hover, #highlight-expand-close:hover {
+    background: #2c3d45 !important;
+    color: #fff !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+}
+
+/* WhatsApp/contact toggle: static, walang rotate, walang ring */
+.contact-trigger-icon, .header-contact-trigger-icon {
+  transition: opacity .2s ease !important;
+}
+.contact-trigger-icon-close, .header-contact-trigger-icon-close {
+  transform: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.contact-bubbles.is-open .contact-trigger-icon-close, .header-contact-bubbles.is-open .header-contact-trigger-icon-close {
+  transform: none !important;
+}
+.contact-trigger-icon-open, .header-contact-trigger-icon-open,
+.contact-bubbles.is-open .contact-trigger-icon-open, .header-contact-bubbles.is-open .header-contact-trigger-icon-open {
+  transform: none !important;
+}
+
+/* ==========================================================================
+   Excursion cards — split layout (photo left, text right), 2 per row.
+   Sized like the reference: 1140px row, 340px tall cards, 20px column gap.
+   Only opacity + transform animate. END of file.
+   ========================================================================== */
+.ar-section .ar-wrap { max-width: 1236px; }
+.ar-grid.xp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
+.xp-card { display: grid; grid-template-columns: 55% 45%; grid-template-rows: minmax(340px, auto); background: #f9f6ee; -webkit-tap-highlight-color: transparent;
+  opacity: 0; transform: translateY(60px); transition: opacity .9s ease var(--d, 0ms), transform .9s cubic-bezier(.22, .68, 0, 1) var(--d, 0ms); }
+.xp-card.is-in { opacity: 1; transform: none; }
+.xp-card[hidden] { display: none; }
+.xp-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+.xp-media { position: relative; overflow: hidden; background: linear-gradient(160deg, #2b3d44 0%, #17232a 100%); }
+.xp-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.22, .68, 0, 1); }
+.xp-body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 26px clamp(1rem, 1.8vw, 26px) 24px; text-align: left; }
+.xp-body h3 { margin: 0 0 8px; color: var(--ink); font: 500 1.15rem/1.3 "DM Sans", Arial, sans-serif; }
+.xp-body p { margin: 0; color: #3f4a4f; font: 400 .86rem/1.65 "DM Sans", Arial, sans-serif; }
+.xp-meta { margin-top: auto; padding-top: 12px; color: var(--muted-foreground); font: 500 .74rem/1.4 "DM Sans", Arial, sans-serif; }
+.xp-meta strong { color: var(--ink); font-size: .92rem; }
+.xp-time { display: flex; align-items: center; gap: .35rem; margin: 6px 0 14px; color: var(--muted-foreground); font: 500 .74rem/1.4 "DM Sans", Arial, sans-serif; }
+.xp-time svg { flex: none; color: var(--brass); }
+.xp-btn { padding: 0; background: transparent; border-radius: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 136px; height: 34px; border: 1px solid var(--brass); color: var(--ink); font: 500 .68rem/1 "DM Sans", Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; transition: background-color .3s ease, color .3s ease; }
+@media (hover: hover) {
+  .xp-card:hover .xp-media img { transform: scale(1.06); }
+  .xp-btn:hover { background: var(--brass); color: #fff; }
+}
+@media (max-width: 1099px) { .ar-grid.xp-grid { grid-template-columns: minmax(0, 560px); justify-content: center; gap: 24px; } }
+@media (max-width: 640px) {
+  .ar-grid.xp-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .xp-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+  .xp-media { aspect-ratio: 16 / 10; }
+  .xp-body { padding: 18px 18px 20px; }
+  .xp-body h3 { font-size: 1.1rem; }
+  .xp-body p { font-size: .84rem; }
+  /* price + duration on the left, "More Details" on the right, vertically centred on those two lines */
+  .ar-grid .xp-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center; }
+  .ar-grid .xp-body h3, .ar-grid .xp-body p { grid-column: 1 / -1; }
+  .ar-grid .xp-meta { grid-column: 1; grid-row: 3; margin-top: 0; padding-top: 14px; align-self: end; }
+  .ar-grid .xp-time { grid-column: 1; grid-row: 4; margin: 2px 0 0; align-self: start; }
+  .ar-grid .xp-btn { grid-column: 2; grid-row: 3 / span 2; align-self: center; margin-top: 14px; width: 124px; }
+}
+@media (prefers-reduced-motion: reduce) { .xp-card { opacity: 1; transform: none; transition: none; } .xp-media img { transition: none; } }
+
+/* same rounded corners as the homepage activity cards */
+.xp-card { border-radius: 22px; overflow: hidden; isolation: isolate; }
+.xp-btn { text-decoration: none; }

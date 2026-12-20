@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script>document.documentElement.classList.add("is-preload");</script>
+  <script>/* Back / Forward: same white fade as a click (view transition; clicks keep their own fade) */
+(function(){var r=document.documentElement,n=function(){};
+addEventListener("pageswap",function(e){if(e.viewTransition&&(!e.activation||e.activation.navigationType!=="traverse")){e.viewTransition.ready.catch(n);e.viewTransition.skipTransition();}});
+addEventListener("pagereveal",function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(n);
+var a=window.navigation&&navigation.activation;
+if(!a||a.navigationType!=="traverse"){v.skipTransition();return;}
+r.classList.add("vt-back");r.classList.remove("is-preload");if(document.body)document.body.classList.remove("is-leaving");
+var done=function(){r.classList.remove("vt-back","is-preload");};v.finished.then(done,done);});})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b6e70" />
+  <meta name="description" content="Discover Dhaankolhu Rasdhoo Island — take a closer look at island life in motion." />
+  <link rel="icon" type="image/png" href="img/logo/favicon-light-bg.png" />
+  <link rel="icon" type="image/png" href="img/logo/favicon-light-bg.png" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" href="img/logo/favicon-dark-bg.png" media="(prefers-color-scheme: dark)" />
+  <link rel="shortcut icon" type="image/png" href="img/logo/favicon-light-bg.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="activity-rates.css" />
+  <link rel="stylesheet" href="room-detail.css" />
+  <link rel="stylesheet" href="offers.css" />
+  <link rel="stylesheet" href="activity-page.css" />
+  <link rel="stylesheet" href="smooth-ux.css" />
+  <link rel="stylesheet" href="booking-drawer.css" />
+  <title>Experience - Dhaankolhu Rasdhoo</title>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header" id="site-header">
+      <a class="brand-lockup" href="index.html" aria-label="Dhaankolhu Rasdhoo Island home"><img class="brand-mark" src="img/logo/logo-white.png" alt="Dhaankolhu Rasdhoo Island logo" /></a>
+      <div class="header-nav-group">
+        <nav class="desktop-nav" aria-label="Primary navigation"><a href="index.html#about">About</a><div class="nav-dropdown"><a href="family-room.html" class="nav-dropdown-trigger">Accommodation<svg class="nav-dropdown-chevron" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="nav-dropdown-panel"><a href="double-room.html">Double Room</a><a href="triple-room.html">Triple Room</a><a href="family-room.html">Family Room</a></div></div><a href="experience.html">Experience</a><div class="nav-dropdown"><a href="index.html#highlights" class="nav-dropdown-trigger" data-nav-noop>Others<svg class="nav-dropdown-chevron" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="nav-dropdown-panel"><a href="index.html#highlights">Highlights</a><a href="index.html#gallery">Gallery</a></div></div></nav>
+        <a class="header-cta" href="book-now.html">Book now</a>
+        <button class="menu-trigger" id="menu-trigger" type="button" aria-label="Open menu" aria-expanded="false"><span class="hamburger-icon"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></span></button>
+      </div>
+    </header>
+      <div class="header-contact-bubbles" id="header-contact-bubbles">
+        <div class="header-contact-options" id="header-contact-options">
+          <div class="chat-widget-panel" id="header-chat-widget-panel" role="dialog" aria-modal="false" aria-label="Chat with Dhaankolhu Rasdhoo" aria-hidden="true">
+            <div class="chat-widget-header">
+              <span class="chat-widget-avatar"><img loading="lazy" decoding="async" src="img/logo/favicon-light-bg.png" alt="" /></span>
+              <span class="chat-widget-headtext">
+                <strong>Dhaankolhu Rasdhoo</strong>
+                <em>online</em>
+              </span>
+            </div>
+            <div class="chat-widget-body">
+              <div class="chat-widget-message">
+                <span class="chat-widget-message-avatar"><img loading="lazy" decoding="async" src="img/logo/favicon-light-bg.png" alt="" /></span>
+                <div class="chat-widget-bubble">Welcome to Dhaankolhu Rasdhoo! How can we help you?</div>
+              </div>
+            </div>
+            <form class="chat-widget-inputrow" id="header-chat-widget-form">
+              <input type="text" id="header-chat-widget-input" class="chat-widget-input" placeholder="Type here..." autocomplete="off" aria-label="Type your message" />
+              <button type="submit" class="chat-widget-send" aria-label="Send on WhatsApp">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </form>
+            <a class="chat-widget-telegram-link" href="https://t.me/+9609898130" target="_blank" rel="noopener">
+              <span class="chat-widget-telegram-icon"><img loading="lazy" decoding="async" src="img/telegram.webp" alt="" /></span>
+              Chat on Telegram instead
+            </a>
+          </div>
+        </div>
+        <button class="header-contact-trigger" id="header-contact-trigger" type="button" aria-expanded="false" aria-controls="header-contact-options" aria-label="Contact us">
+          <span class="header-contact-trigger-icon header-contact-trigger-icon-open" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="100%" height="100%" style="display:block;"><circle cx="12" cy="12" r="12" fill="#25d366"/><path fill="#fff" d="M12.04 5.5c-3.61 0-6.54 2.93-6.54 6.54 0 1.15.3 2.28.87 3.27L5.4 18.6l3.42-.9a6.53 6.53 0 0 0 3.22.85h.003c3.61 0 6.545-2.93 6.545-6.54 0-1.75-.68-3.39-1.918-4.628A6.506 6.506 0 0 0 12.04 5.5zm3.837 9.354c-.16.45-.93.86-1.28.912-.328.05-.74.07-1.194-.075-.275-.088-.629-.205-1.083-.401-1.906-.823-3.15-2.74-3.244-2.867-.094-.127-.774-1.03-.774-1.966 0-.936.492-1.396.666-1.587.175-.19.381-.238.508-.238l.365.007c.118.005.276-.044.431.328.16.383.541 1.323.589 1.42.048.095.08.207.016.334-.064.127-.096.207-.19.317-.096.111-.201.248-.287.334-.096.096-.195.2-.084.39.111.19.494.817 1.062 1.324.729.65 1.344.852 1.535.949.19.096.301.08.412-.048.111-.127.476-.556.603-.746.127-.19.254-.16.428-.096.175.064 1.109.523 1.298.618.19.096.317.144.363.223.048.08.048.462-.112.911z"/></svg>
+          </span>
+          <span class="header-contact-trigger-icon header-contact-trigger-icon-close" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </span>
+        </button>
+        <span class="header-contact-trigger-badge" aria-hidden="true">1</span>
+      </div>
+
+
+    <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+      <div class="mobile-menu-inner">
+        <span class="eyebrow">The local island edit</span>
+        <nav aria-label="Mobile navigation">
+          <a href="index.html#about"><span>01</span>About</a>
+          <a href="family-room.html"><span>02</span>Accommodation</a>
+          <a href="experience.html"><span>03</span>Experience</a>
+          <a href="index.html#highlights"><span>04</span>Highlights</a>
+          <a href="index.html#gallery"><span>05</span>Gallery</a>
+        </nav>
+        <div class="mobile-menu-divider"></div>
+        <a class="mobile-book-now" href="book-now.html">Book now</a>
+      </div>
+    </div>
+
+    <main id="ap-main"></main>
+
+    <footer id="contact" class="site-footer-v2">
+      <div class="footer-v2-center reveal">
+        <div class="footer-v2-brand-row">
+          <img loading="lazy" decoding="async" class="footer-mark" src="img/logo/logo-white.png" alt="Dhaankolhu Rasdhoo Island logo" />
+        </div>
+        <span class="footer-v2-tag">Local Island</span>
+        <div class="footer-v2-socials">
+          <a class="footer-v2-social-btn" href="mailto:info@dhaankolhu.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 7L12 12.5L19.5 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="footer-v2-social-btn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17.5 3h-2.75A4.75 4.75 0 0 0 10 7.75V10H7v4h3v7h4v-7h3l.75-4H14V8a1 1 0 0 1 1-1h2.5z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="footer-v2-social-btn" href="https://www.instagram.com/dhaankolhu/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.6"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg></a>
+        </div>
+        <p class="footer-v2-desc">A peaceful beach destination where the ocean meets serenity. Nestled along the turquoise shores of Rasdhoo, we offer an authentic taste of local island life paired with effortless comfort. Relax, unwind, and create lasting memories by the sea.</p>
+        <p class="footer-v2-address">North Ari Atoll, Maldives</p>
+        <p class="footer-v2-contact">
+          <a href="mailto:info@dhaankolhu.com">info@dhaankolhu.com</a><br />
+          <a href="tel:+9609898130">+960 989 8130</a>
+        </p>
+      </div>
+      <div class="footer-v2-bottom">
+        <span>© 2026 Dhaankolhu Rasdhoo Island. All rights reserved.</span>
+        <div class="footer-v2-legal"><span>Website Designed &amp; Developed by <a href="https://www.adflareph.com/" target="_blank" rel="noopener noreferrer">AdFlare</a></span></div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="activity-data.js"></script>
+  <script src="activity-page.js"></script>
+  <script src="room-detail.js"></script>
+  <script src="smooth-ux.js" defer></script>
+  <script src="booking-drawer.js" defer></script>
+</body>
+</html>

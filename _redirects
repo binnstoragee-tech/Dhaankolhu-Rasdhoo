@@ -1,2 +1,4 @@
+/offers  /experience  301
+/offers.html  /experience  301
 /index.html  /  301
 /*.html      /:splat  301

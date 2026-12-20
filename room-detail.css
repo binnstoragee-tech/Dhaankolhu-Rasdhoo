@@ -103,6 +103,8 @@ a.room-meta-item-link:focus-visible strong { text-decoration-color: var(--brass)
 .room-offers-grid .offer-card {
   flex: 1 1 320px;
   max-width: 480px;
+  border-radius: 16px;
+  overflow: hidden;
 }
 @media (max-width: 640px) {
   .room-offers-grid .offer-card { flex: 1 1 100%; max-width: none; }
@@ -207,7 +209,7 @@ a.room-meta-item-link:focus-visible strong { text-decoration-color: var(--brass)
 .header-contact-trigger-icon { position: absolute; display: grid; place-items: center; transition: opacity .2s ease, transform .25s var(--ease-out); }
 .header-contact-trigger-icon-open { inset: 0; }
 .header-contact-trigger-icon-open svg { display: block; }
-.header-contact-trigger-icon-close { opacity: 0; transform: scale(.5) rotate(-45deg); }
+.header-contact-trigger-icon-close { inset: 0; border-radius: 50%; background: linear-gradient(155deg, #25d366, #128c7e); color: #fff; opacity: 0; transform: scale(.5) rotate(-45deg); }
 .header-contact-bubbles.is-open .header-contact-trigger-icon-open { opacity: 0; transform: scale(.5) rotate(45deg); }
 .header-contact-bubbles.is-open .header-contact-trigger-icon-close { opacity: 1; transform: scale(1) rotate(0deg); }
 
@@ -294,4 +296,139 @@ html:not(.is-preload) .site-header .header-cta {
   .site-header .brand-mark,
   .site-header .desktop-nav > *,
   .site-header .header-cta { transition: none !important; opacity: 1 !important; transform: none !important; }
+}
+
+/* ==========================================================================
+   CLOSE "X" — iisang style sa lahat: simple dark circle + white X.
+   Walang brass ring/glow, walang rotate. Hover = bahagyang gaan lang ng kulay.
+   ========================================================================== */
+.booking-close, .excursion-gallery-close, .gallery-full-close, .highlight-expand-close,
+.ar-modal-x, .bd-close, #room-expand-close, #highlight-expand-close {
+  background: #17232a !important;
+  border: 0 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+  transition: background-color .25s ease !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .booking-close:hover, .excursion-gallery-close:hover, .gallery-full-close:hover, .highlight-expand-close:hover,
+  .ar-modal-x:hover, .bd-close:hover, #room-expand-close:hover, #highlight-expand-close:hover {
+    background: #2c3d45 !important;
+    color: #fff !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+}
+
+/* WhatsApp/contact toggle: static, walang rotate, walang ring */
+.contact-trigger-icon, .header-contact-trigger-icon {
+  transition: opacity .2s ease !important;
+}
+.contact-trigger-icon-close, .header-contact-trigger-icon-close {
+  transform: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.contact-bubbles.is-open .contact-trigger-icon-close, .header-contact-bubbles.is-open .header-contact-trigger-icon-close {
+  transform: none !important;
+}
+.contact-trigger-icon-open, .header-contact-trigger-icon-open,
+.contact-bubbles.is-open .contact-trigger-icon-open, .header-contact-bubbles.is-open .header-contact-trigger-icon-open {
+  transform: none !important;
+}
+
+/* ==========================================================================
+   Room photo viewer (click a photo in the strip) — same look as the room
+   photo viewer in book-now.html: solid dark backdrop, one dark close X,
+   round prev/next arrows pinned to the left/right edges, title + blurb and
+   a small thumbnail row at the bottom. Base styles: .highlight-expand-* in
+   style.css.
+   ========================================================================== */
+.room-gallery-frame { cursor: pointer; }
+.room-gallery-frame:focus-visible { outline: 2px solid var(--brass, #b08d57); outline-offset: 3px; }
+.room-gallery-frame img { transition: opacity .35s ease, transform .25s var(--ease-out), filter .3s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .room-gallery-frame:hover img { filter: brightness(.93); }
+}
+
+#room-expand-overlay { z-index: 3000; overflow: hidden; scrollbar-width: none; }
+#room-expand-overlay::-webkit-scrollbar { display: none; }
+#room-expand-overlay.is-visible,
+#room-expand-overlay.is-visible #room-expand-backdrop { background: #0b1a1f; }
+
+/* one X only: the viewer's own; hide the header controls while it is open */
+body.room-viewer-open { overflow: hidden !important; }
+body.room-viewer-open .header-contact-bubbles,
+body.room-viewer-open .contact-bubbles,
+body.room-viewer-open .site-header #menu-trigger {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+#room-expand-close {
+  top: clamp(1.4rem, 3.2vw, 2.6rem) !important;
+  right: clamp(1.4rem, 3.2vw, 2.6rem) !important;
+}
+
+.room-gallery-panel .highlight-expand-content {
+  padding-left: clamp(4.6rem, 7vw, 5.6rem);
+  padding-right: clamp(4.6rem, 7vw, 5.6rem);
+  padding-bottom: clamp(1.1rem, 2.4vw, 1.8rem);
+}
+
+.room-gallery-panel .highlight-expand-nav {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  padding: 0;
+  transform: none;
+  pointer-events: none;
+}
+.room-gallery-panel .highlight-expand-nav-btn {
+  position: absolute;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  background: #17232a;
+  border: 0;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+.room-gallery-panel #room-expand-prev { left: clamp(1rem, 2.6vw, 2rem); }
+.room-gallery-panel #room-expand-next { right: clamp(1rem, 2.6vw, 2rem); }
+.room-gallery-panel .highlight-expand-nav-btn:active { transform: translateY(-50%) scale(.94); }
+@media (hover: hover) and (pointer: fine) {
+  .room-gallery-panel .highlight-expand-nav-btn:hover { background: #2c3d45; transform: translateY(-50%); }
+}
+
+.room-expand-thumbs { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; }
+.room-expand-thumb {
+  width: 84px;
+  height: 56px;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, .35);
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  opacity: .68;
+  transition: opacity .2s ease, border-color .2s ease;
+}
+@media (hover: hover) and (pointer: fine) { .room-expand-thumb:hover { opacity: .9; } }
+.room-expand-thumb.is-active { opacity: 1; border-color: #fff; }
+
+@media (max-width: 640px) {
+  .room-gallery-panel .highlight-expand-content { padding-left: 3.4rem; padding-right: 3.4rem; }
+  .room-gallery-panel .highlight-expand-nav-btn { width: 40px; height: 40px; }
+  .room-gallery-panel #room-expand-prev { left: .6rem; }
+  .room-gallery-panel #room-expand-next { right: .6rem; }
+  .room-expand-thumb { width: 62px; height: 42px; }
 }

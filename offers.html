@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <script>document.documentElement.classList.add("is-preload");</script>
+  <script>/* Back / Forward: same white fade as a click (view transition; clicks keep their own fade) */
+(function(){var r=document.documentElement,n=function(){};
+addEventListener("pageswap",function(e){if(e.viewTransition&&(!e.activation||e.activation.navigationType!=="traverse")){e.viewTransition.ready.catch(n);e.viewTransition.skipTransition();}});
+addEventListener("pagereveal",function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(n);
+var a=window.navigation&&navigation.activation;
+if(!a||a.navigationType!=="traverse"){v.skipTransition();return;}
+r.classList.add("vt-back");r.classList.remove("is-preload");if(document.body)document.body.classList.remove("is-leaving");
+var done=function(){r.classList.remove("vt-back","is-preload");};v.finished.then(done,done);});})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b6e70" />
   <meta name="description" content="Discover Dhaankolhu Rasdhoo Island — take a closer look at island life in motion." />
@@ -17,7 +25,14 @@
   <link rel="stylesheet" href="activity-rates.css" />
   <link rel="stylesheet" href="room-detail.css" />
   <link rel="stylesheet" href="offers.css" />
+  <style id="discover-hero-css">
+    /* Hero video stops short of the bottom of the screen so a strip of white shows underneath
+       (hints that more content follows). Change the 84px to show more/less white. */
+    .discover-video-hero { height: calc(100vh - 84px) !important; height: calc(100svh - 84px) !important; min-height: 420px !important; }
+    @media (max-width: 640px) { .discover-video-hero { height: calc(100svh - 160px) !important; } }
+  </style>
   <link rel="stylesheet" href="smooth-ux.css" />
+  <link rel="stylesheet" href="booking-drawer.css" />
   <title>Discover the Island - Dhaankolhu Rasdhoo</title>
 </head>
 <body>
@@ -25,7 +40,7 @@
     <header class="site-header" id="site-header">
       <a class="brand-lockup" href="index.html" aria-label="Dhaankolhu Rasdhoo Island home"><img class="brand-mark" src="img/logo/logo-white.png" alt="Dhaankolhu Rasdhoo Island logo" /></a>
       <div class="header-nav-group">
-        <nav class="desktop-nav" aria-label="Primary navigation"><a href="index.html#about">About</a><a href="index.html#experience">Experience</a><div class="nav-dropdown"><a href="family-room.html" class="nav-dropdown-trigger">Accommodation<svg class="nav-dropdown-chevron" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="nav-dropdown-panel"><a href="double-room.html">Double Room</a><a href="triple-room.html">Triple Room</a><a href="family-room.html">Family Room</a></div></div><a href="offers.html">Offers</a><div class="nav-dropdown"><a href="index.html#highlights" class="nav-dropdown-trigger" data-nav-noop>Others<svg class="nav-dropdown-chevron" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="nav-dropdown-panel"><a href="index.html#highlights">Highlights</a><a href="index.html#gallery">Gallery</a></div></div></nav>
+        <nav class="desktop-nav" aria-label="Primary navigation"><a href="index.html#about">About</a><div class="nav-dropdown"><a href="family-room.html" class="nav-dropdown-trigger">Accommodation<svg class="nav-dropdown-chevron" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="nav-dropdown-panel"><a href="double-room.html">Double Room</a><a href="triple-room.html">Triple Room</a><a href="family-room.html">Family Room</a></div></div><a href="offers.html">Experience</a><div class="nav-dropdown"><a href="index.html#highlights" class="nav-dropdown-trigger" data-nav-noop>Others<svg class="nav-dropdown-chevron" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="nav-dropdown-panel"><a href="index.html#highlights">Highlights</a><a href="index.html#gallery">Gallery</a></div></div></nav>
         <a class="header-cta" href="book-now.html">Book now</a>
         <button class="menu-trigger" id="menu-trigger" type="button" aria-label="Open menu" aria-expanded="false"><span class="hamburger-icon"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></span></button>
       </div>
@@ -75,11 +90,10 @@
         <span class="eyebrow">The local island edit</span>
         <nav aria-label="Mobile navigation">
           <a href="index.html#about"><span>01</span>About</a>
-          <a href="index.html#experience"><span>02</span>Experience</a>
-          <a href="family-room.html"><span>03</span>Accommodation</a>
-          <a href="offers.html"><span>04</span>Offers</a>
-          <a href="index.html#highlights"><span>05</span>Highlights</a>
-          <a href="index.html#gallery"><span>06</span>Gallery</a>
+          <a href="family-room.html"><span>02</span>Accommodation</a>
+          <a href="offers.html"><span>03</span>Experience</a>
+          <a href="index.html#highlights"><span>04</span>Highlights</a>
+          <a href="index.html#gallery"><span>05</span>Gallery</a>
         </nav>
         <div class="mobile-menu-divider"></div>
         <a class="mobile-book-now" href="book-now.html">Book now</a>
@@ -98,7 +112,7 @@
 
             <!-- ACTIVITY RATES (data lives in activity-rates.js) -->
       <section id="activity-rates" class="excursions-section ar-section">
-        <div class="section-heading-row section-shell"><span class="eyebrow reveal">In-house rates</span><h2 class="display-heading reveal">Activity Rates</h2><p class="section-lede reveal">Excursions and events led by our island team — pick a category and find your perfect day out.</p>
+        <div class="section-heading-row section-shell"><span class="eyebrow reveal">In-house rates</span><h2 class="display-heading reveal">Activity Rates</h2><p class="section-lede reveal">Excursions and events led by our island team — find your perfect day out.</p>
           <svg class="ar-wave" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7 Q17 -1 32 7 T62 7 T92 7 T118 7"/></svg></div>
         <div class="ar-wrap"><div id="ar-root"></div></div>
       </section>
@@ -172,7 +186,7 @@
         <span class="footer-v2-tag">Local Island</span>
         <div class="footer-v2-socials">
           <a class="footer-v2-social-btn" href="mailto:info@dhaankolhu.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 7L12 12.5L19.5 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          <a class="footer-v2-social-btn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.5 8.5h2V5.6c-.35-.05-1.53-.15-2.9-.15-2.87 0-4.84 1.75-4.84 4.97v2.63H6.4v3.3h2.86V21h3.4v-4.65h2.75l.44-3.3h-3.19V10.8c0-.96.27-1.6 1.64-1.6Z" fill="currentColor"/></svg></a>
+          <a class="footer-v2-social-btn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17.5 3h-2.75A4.75 4.75 0 0 0 10 7.75V10H7v4h3v7h4v-7h3l.75-4H14V8a1 1 0 0 1 1-1h2.5z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           <a class="footer-v2-social-btn" href="https://www.instagram.com/dhaankolhu/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.6"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg></a>
         </div>
         <p class="footer-v2-desc">A peaceful beach destination where the ocean meets serenity. Nestled along the turquoise shores of Rasdhoo, we offer an authentic taste of local island life paired with effortless comfort. Relax, unwind, and create lasting memories by the sea.</p>
@@ -184,13 +198,15 @@
       </div>
       <div class="footer-v2-bottom">
         <span>© 2026 Dhaankolhu Rasdhoo Island. All rights reserved.</span>
-        <div class="footer-v2-legal"><span>Website Designed &amp; Developed by <a href="https://www.ad-flare.org/" target="_blank" rel="noopener noreferrer">AdFlare</a></span></div>
+        <div class="footer-v2-legal"><span>Website Designed &amp; Developed by <a href="https://www.adflareph.com/" target="_blank" rel="noopener noreferrer">AdFlare</a></span></div>
       </div>
     </footer>
   </div>
 
   <script src="room-detail.js"></script>
+  <script src="activity-data.js"></script>
   <script src="activity-rates.js"></script>
   <script src="smooth-ux.js" defer></script>
+  <script src="booking-drawer.js" defer></script>
 </body>
 </html>

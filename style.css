@@ -73,17 +73,23 @@ img { display: block; max-width: 100%; }
    script.js / book-now.js. Pure opacity + transform (GPU-friendly) so it
    stays smooth with no jank/lag.
    ========================================================================== */
-html.is-preload body { opacity: 0; }
-body {
-  opacity: 1;
-  /* NOTE: intentionally no "transform" on <body> — a transform here would make
-     it the containing block for any position:fixed descendant (like our
-     navbar), breaking "stick to the viewport" and causing the header to
-     scroll away instead of staying pinned. Opacity-only fade avoids that. */
-  transition: opacity .22s cubic-bezier(.4,0,.2,1);
+/* Page switch: white fade out before leaving, fade in on arrival. */
+html.is-preload { background: #fff; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: #fff;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .35s ease, visibility 0s linear .35s;
 }
-/* JS adds this right before navigating to the next page */
-body.is-leaving { opacity: 0; pointer-events: none; }
+html.is-preload body::before { opacity: 1; visibility: visible; transition: none; }
+body.is-leaving::before { opacity: 1; visibility: visible; transition: opacity .25s ease; }
+@media (prefers-reduced-motion: reduce) { body::before, body.is-leaving::before { transition: none; } }
+body.is-leaving { pointer-events: none; }
 
 /* Quick, smooth fade-in for lazy-loaded images (see script.js) — hidden
    until loaded, then a short 300ms fade rather than an abrupt pop. Kept
@@ -166,10 +172,11 @@ img[loading="lazy"].is-loaded, img.fade-load.is-loaded { opacity: 1; }
 
 .nav-dropdown-panel {
   position: absolute;
-  top: calc(100% + 1.1rem);
+  top: calc(100% + .7rem);
   left: 50%;
   transform: translateX(-50%) translateY(-8px);
-  min-width: 240px;
+  width: max-content;
+  min-width: clamp(150px, 13vw, 180px);
   background: #fff;
   box-shadow: 0 20px 44px rgba(23, 35, 42, .18);
   opacity: 0;
@@ -192,7 +199,7 @@ img[loading="lazy"].is-loaded, img.fade-load.is-loaded { opacity: 1; }
   left: 0;
   right: 0;
   bottom: 100%;
-  height: 1.1rem;
+  height: .7rem;
 }
 /* Opens on hover — :focus-within is kept so keyboard/tab users can still
    reach it; .is-open is kept as a harmless fallback in case anything
@@ -215,9 +222,9 @@ img[loading="lazy"].is-loaded, img.fade-load.is-loaded { opacity: 1; }
      text had no breathing room and pressed right up against (and visually
      "clipped" into) the box edge. ".nav-dropdown .nav-dropdown-panel a"
      below bumps this one class higher in specificity so it wins instead. */
-  padding: .95rem 1.4rem;
+  padding: .6rem 1.1rem;
   font-family: "DM Sans", Arial, Helvetica, sans-serif;
-  font-size: .72rem;
+  font-size: clamp(.64rem, .7vw, .68rem);
   font-weight: 400;
   letter-spacing: .07em;
   text-transform: uppercase;
@@ -229,7 +236,7 @@ img[loading="lazy"].is-loaded, img.fade-load.is-loaded { opacity: 1; }
   white-space: nowrap;
 }
 .nav-dropdown-panel a::after { content: none; }
-.nav-dropdown .nav-dropdown-panel a { padding: .95rem 1.4rem; }
+.nav-dropdown .nav-dropdown-panel a { padding: .6rem 1.1rem; }
 /* The Others dropdown is the one closest to the right edge of the header
    (last item before "Book now"), so centering its panel under the
    trigger (left:50%/translateX(-50%)) could push it past the right edge
@@ -546,7 +553,7 @@ img[loading="lazy"].is-loaded, img.fade-load.is-loaded { opacity: 1; }
 .activity-theme-featured-scrim { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7, 30, 36, .82) 0%, rgba(7, 30, 36, .1) 55%, rgba(7, 30, 36, 0) 100%); }
 .activity-theme-cell-scrim { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7, 30, 36, .72) 0%, rgba(7, 30, 36, 0) 65%); }
 .activity-theme-featured-copy { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: clamp(1.2rem, 2.4vw, 1.8rem); display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; }
-.activity-theme-featured-copy .eyebrow { color: var(--brass); }
+.activity-theme-featured-copy .eyebrow { color: #fff; }
 .activity-theme-featured-title { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.1; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
 .activity-theme-cta { display: inline-flex; align-items: center; gap: .4rem; margin-top: .5rem; padding: .55rem 1rem; border: 1px solid rgba(255, 255, 255, .55); border-radius: 999px; color: #fff; font: 600 .68rem/1 "DM Sans", Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; transition: background .3s ease, border-color .3s ease; }
 .activity-theme-featured:hover .activity-theme-cta { background: rgba(255, 255, 255, .16); border-color: #fff; }
@@ -1416,28 +1423,8 @@ body, .site-shell, .site-header, button, input, textarea { font-family: "DM Sans
 /* "Explore Rasdhoo" CTA, overlaid inside the slideshow photos (not tied to
    any one slide — sits above all 3 so it reads correctly regardless of
    which photo is currently showing). Right-aligned so it never collides
-   with the centered dots. Pulsing "wave" rings (like sonar/ripples)
-   expand outward from the pill on a loop to draw the eye to it. */
+   with the centered dots. (The looping "wave" rings were removed.) */
 .slideshow-explore-cta { position: absolute; right: clamp(1.2rem, 3vw, 2rem); bottom: 1.3rem; z-index: 2; }
-.slideshow-explore-cta::before,
-.slideshow-explore-cta::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 1.5px solid rgba(255,255,255,.85);
-  pointer-events: none;
-  animation: slideshowCtaWave 2.6s ease-out infinite;
-}
-.slideshow-explore-cta::after { animation-delay: 1.3s; }
-@keyframes slideshowCtaWave {
-  0%   { transform: scale(1);    opacity: .65; }
-  70%  { transform: scale(1.35); opacity: 0; }
-  100% { transform: scale(1.35); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .slideshow-explore-cta::before, .slideshow-explore-cta::after { animation: none; display: none; }
-}
 @media (max-width: 640px) { .slideshow-explore-cta { right: clamp(1rem, 4vw, 1.4rem); bottom: 1.1rem; } }
 @media (prefers-reduced-motion: reduce) {
   .slideshow-top-loader-fill { transition: none !important; width: 100% !important; }
@@ -1749,7 +1736,7 @@ html.story-scroll-lock .hero-scroll-cue {
 .contact-trigger-icon { position: absolute; display: grid; place-items: center; transition: opacity .2s ease, transform .25s var(--ease-out, ease); }
 .contact-trigger-icon-open { inset: 0; }
 .contact-trigger-icon-open svg { display: block; }
-.contact-trigger-icon-close { opacity: 0; transform: scale(.5) rotate(-45deg); }
+.contact-trigger-icon-close { inset: 0; border-radius: 50%; background: linear-gradient(155deg, #25d366, #128c7e); color: #fff; opacity: 0; transform: scale(.5) rotate(-45deg); }
 .contact-bubbles.is-open .contact-trigger-icon-open { opacity: 0; transform: scale(.5) rotate(45deg); }
 .contact-bubbles.is-open .contact-trigger-icon-close { opacity: 1; transform: scale(1) rotate(0deg); }
 @media (max-width: 640px) {
@@ -1767,7 +1754,7 @@ html.story-scroll-lock .hero-scroll-cue {
   position: relative;
   overflow: hidden;
   width: 100%;
-  background: linear-gradient(90deg, #0a1d3d, #123a6b 45%, #0d2c56 75%, #081833);
+  background: linear-gradient(90deg, #a67846, #ba8d5c 45%, #b08350 75%, #96693a);
   padding: 1.1rem 0;
   white-space: nowrap;
 }
@@ -1783,19 +1770,23 @@ html.story-scroll-lock .hero-scroll-cue {
 }
 .ticker-bar::before {
   left: 0;
-  background: linear-gradient(to right, #0a1d3d, rgba(10,29,61,0));
+  background: linear-gradient(to right, #a67846, rgba(166,120,70,0));
 }
 .ticker-bar::after {
   right: 0;
-  background: linear-gradient(to left, #081833, rgba(8,24,51,0));
+  background: linear-gradient(to left, #96693a, rgba(150,105,58,0));
 }
 .ticker-track {
   display: inline-flex;
   width: max-content;
-  animation: tickerScroll 32s linear infinite;
+  animation: tickerScroll 55s linear infinite;
   will-change: transform;
 }
-.ticker-bar:hover .ticker-track { animation-play-state: paused; }
+/* Ticker never pauses — not on hover, tap, or focus */
+.ticker-bar:hover .ticker-track,
+.ticker-bar:active .ticker-track,
+.ticker-bar:focus-within .ticker-track,
+.ticker-track:hover { animation-play-state: running; }
 .ticker-group {
   display: inline-flex;
   align-items: center;
@@ -1808,10 +1799,10 @@ html.story-scroll-lock .hero-scroll-cue {
   font-size: .95rem;
   font-weight: 600;
   letter-spacing: .01em;
-  color: rgba(255,255,255,.94);
+  color: #fff;
 }
 .ticker-dot {
-  color: rgba(255,255,255,.4);
+  color: rgba(255,255,255,.6);
   font-size: .8rem;
 }
 @keyframes tickerScroll {
@@ -1823,7 +1814,7 @@ html.story-scroll-lock .hero-scroll-cue {
 }
 @media (max-width: 640px) {
   .ticker-item { font-size: .82rem; padding: 0 1.1rem; }
-  .ticker-track { animation-duration: 22s; }
+  .ticker-track { animation-duration: 42s; }
 }
 
 /* ---------- highlight card expand overlay: smooth "grow from the card" ---------- */
@@ -2629,3 +2620,211 @@ a.room-carousel-meta-link:focus-visible strong { text-decoration-color: var(--br
   transform: none;
   will-change: auto;
 }
+
+/* ==========================================================================
+   CLOSE "X" — iisang style sa lahat: simple dark circle + white X.
+   Walang brass ring/glow, walang rotate. Hover = bahagyang gaan lang ng kulay.
+   ========================================================================== */
+.booking-close, .excursion-gallery-close, .gallery-full-close, .highlight-expand-close,
+.ar-modal-x, .bd-close, #room-expand-close, #highlight-expand-close {
+  background: #17232a !important;
+  border: 0 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+  transition: background-color .25s ease !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .booking-close:hover, .excursion-gallery-close:hover, .gallery-full-close:hover, .highlight-expand-close:hover,
+  .ar-modal-x:hover, .bd-close:hover, #room-expand-close:hover, #highlight-expand-close:hover {
+    background: #2c3d45 !important;
+    color: #fff !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+}
+
+/* WhatsApp/contact toggle: static, walang rotate, walang ring */
+.contact-trigger-icon, .header-contact-trigger-icon {
+  transition: opacity .2s ease !important;
+}
+.contact-trigger-icon-close, .header-contact-trigger-icon-close {
+  transform: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.contact-bubbles.is-open .contact-trigger-icon-close, .header-contact-bubbles.is-open .header-contact-trigger-icon-close {
+  transform: none !important;
+}
+.contact-trigger-icon-open, .header-contact-trigger-icon-open,
+.contact-bubbles.is-open .contact-trigger-icon-open, .header-contact-bubbles.is-open .header-contact-trigger-icon-open {
+  transform: none !important;
+}
+
+/* Fullscreen photo/highlight viewer close X — ilayo sa gilid (kanan-itaas) */
+.highlight-expand-close {
+  top: clamp(1.4rem, 3.2vw, 2.6rem) !important;
+  right: clamp(1.4rem, 3.2vw, 2.6rem) !important;
+}
+
+/* ==========================================================================
+   FOOTER — mas compact na spacing at laki ng text
+   ========================================================================== */
+.site-footer-v2 { padding: 26px 6vw 12px !important; }
+.site-footer-v2 .footer-v2-center { gap: 8px !important; max-width: 520px !important; }
+.site-footer-v2 .footer-v2-brand-row { margin: 0 !important; }
+.site-footer-v2 .footer-mark { height: 36px !important; width: auto !important; }
+.site-footer-v2 .footer-v2-tag { font-size: .6rem !important; letter-spacing: .14em !important; margin: 6px 0 2px !important; }
+.site-footer-v2 .footer-v2-socials { gap: 10px !important; margin: 2px 0 !important; }
+.site-footer-v2 .footer-v2-social-btn { width: 32px !important; height: 32px !important; }
+.site-footer-v2 .footer-v2-social-btn svg { width: 14px !important; height: 14px !important; }
+.site-footer-v2 .footer-v2-desc { font-size: .72rem !important; line-height: 1.6 !important; margin: 2px 0 !important; max-width: 460px !important; }
+.site-footer-v2 .footer-v2-address,
+.site-footer-v2 .footer-v2-contact { font-size: .7rem !important; line-height: 1.5 !important; margin: 0 !important; }
+.site-footer-v2 .footer-v2-bottom { margin-top: 16px !important; padding-top: 12px !important; font-size: .62rem !important; gap: 6px !important; }
+.site-footer-v2 .footer-v2-legal { gap: 6px !important; }
+@media (max-width: 560px) {
+  .site-footer-v2 { padding: 22px 5vw 10px !important; }
+  .site-footer-v2 .footer-mark { height: 30px !important; }
+}
+
+/* ==========================================================================
+   FOOTER — mas malaking logo, at location + email + number sa iisang linya
+   ========================================================================== */
+.site-footer-v2 .footer-v2-center {
+  display: block !important;
+  text-align: center !important;
+}
+.site-footer-v2 .footer-v2-brand-row { margin: 0 0 8px !important; justify-content: center !important; }
+.site-footer-v2 .footer-mark { height: 72px !important; width: auto !important; }
+.site-footer-v2 .footer-v2-tag { display: block !important; margin: 12px 0 8px !important; }
+.site-footer-v2 .footer-v2-socials { justify-content: center !important; margin: 0 auto 12px !important; }
+.site-footer-v2 .footer-v2-desc { margin: 0 auto 12px !important; }
+.site-footer-v2 .footer-v2-address,
+.site-footer-v2 .footer-v2-contact {
+  display: inline !important;
+  margin: 0 !important;
+}
+.site-footer-v2 .footer-v2-address::after { content: " \00B7 "; }
+.site-footer-v2 .footer-v2-contact br { display: none; }
+.site-footer-v2 .footer-v2-contact a + a::before { content: " \00B7 "; }
+@media (max-width: 560px) {
+  .site-footer-v2 .footer-mark { height: 56px !important; }
+}
+
+/* ==========================================================================
+   FOOTER — logo 2x, mas maayos na spacing, separator sa email at number
+   ========================================================================== */
+.site-footer-v2 { padding-top: 40px !important; }
+.site-footer-v2 .footer-v2-brand-row { margin: 0 0 18px !important; }
+.site-footer-v2 .footer-mark { height: 144px !important; }
+.site-footer-v2 .footer-v2-tag { margin: 20px 0 14px !important; }
+.site-footer-v2 .footer-v2-socials { margin: 0 auto 22px !important; }
+.site-footer-v2 .footer-v2-desc { margin: 0 auto 22px !important; line-height: 1.7 !important; }
+.site-footer-v2 .footer-v2-address::after { content: " \00B7 "; margin: 0 .35em; }
+.site-footer-v2 .footer-v2-contact br + a::before { content: " \00B7 "; margin: 0 .35em; }
+.site-footer-v2 .footer-v2-contact { display: inline !important; }
+.site-footer-v2 .footer-v2-bottom { margin-top: 30px !important; }
+@media (max-width: 560px) {
+  .site-footer-v2 .footer-mark { height: 112px !important; }
+  .site-footer-v2 .footer-v2-desc { margin-bottom: 18px !important; }
+}
+
+/* ==========================================================================
+   FOOTER — ayos ng spacing sa paligid ng logo (may padding ang image kaya hinihila pataas/pababa)
+   ========================================================================== */
+.site-footer-v2 { padding-top: 22px !important; }
+.site-footer-v2 .footer-v2-brand-row { margin: -34px 0 -18px !important; }
+.site-footer-v2 .footer-v2-tag { margin: 6px 0 16px !important; }
+.site-footer-v2 .footer-v2-socials { margin: 0 auto 20px !important; }
+@media (max-width: 560px) {
+  .site-footer-v2 { padding-top: 18px !important; }
+  .site-footer-v2 .footer-v2-brand-row { margin: -26px 0 -14px !important; }
+  .site-footer-v2 .footer-v2-tag { margin: 4px 0 14px !important; }
+}
+
+/* ==========================================================================
+   ACCOMMODATION / OTHERS DROPDOWN — agad na nagbabago ang kulay, walang fade
+   Ang napiling row ay agad brass na may puting text; ang iba ay agad puti
+   (hindi na dumadaan sa gray habang nag-a-animate).
+   ========================================================================== */
+.nav-dropdown-panel a,
+.nav-dropdown-panel a::after,
+.nav-dropdown .nav-dropdown-panel a,
+.desktop-nav .nav-dropdown-panel a {
+  transition: none !important;
+}
+.nav-dropdown-panel a { background: #fff !important; }
+.nav-dropdown-panel a:hover,
+.nav-dropdown-panel a:focus-visible,
+.nav-dropdown-panel a.is-active,
+.nav-dropdown-panel a[aria-current="page"] {
+  background: var(--brass) !important;
+  color: #fff !important;
+}
+
+/* ==========================================================================
+   NAV — underline sa current page, tamang kulay pag natututok ang cursor
+   ========================================================================== */
+.desktop-nav a[aria-current="page"]::after {
+  content: "" !important;
+  display: block !important;
+  right: 0 !important;
+  height: 1px !important;
+  background: currentColor !important;
+}
+/* hover / pagpili: walang linya — linya ay para lang sa current page */
+.desktop-nav a:hover::after,
+.desktop-nav a:focus-visible::after,
+.desktop-nav a:not([aria-current="page"])::after {
+  right: 100% !important;
+  content: "" !important;
+}
+.desktop-nav a[aria-current="page"]:hover::after { right: 0 !important; }
+.desktop-nav a[aria-current="page"] { opacity: 1 !important; }
+/* header links lang (hindi ang laman ng dropdown panel) */
+.site-header:not(.is-scrolled) .desktop-nav > a:hover,
+.site-header:not(.is-scrolled) .desktop-nav > a:focus-visible,
+.site-header:not(.is-scrolled) .desktop-nav > a[aria-current="page"],
+.site-header:not(.is-scrolled) .desktop-nav > .nav-dropdown > .nav-dropdown-trigger:hover,
+.site-header:not(.is-scrolled) .desktop-nav > .nav-dropdown > .nav-dropdown-trigger[aria-current="page"] { color: #fff !important; }
+.site-header.is-scrolled .desktop-nav > a:hover,
+.site-header.is-scrolled .desktop-nav > a:focus-visible,
+.site-header.is-scrolled .desktop-nav > a[aria-current="page"],
+.site-header.is-scrolled .desktop-nav > .nav-dropdown > .nav-dropdown-trigger:hover,
+.site-header.is-scrolled .desktop-nav > .nav-dropdown > .nav-dropdown-trigger[aria-current="page"] { color: #8a6339 !important; }
+
+/* dropdown: current na room = brass na may puting text, tulad ng dati */
+.nav-dropdown-panel a[aria-current="page"],
+.nav-dropdown-panel a:hover,
+.nav-dropdown-panel a:focus-visible {
+  background: var(--brass) !important;
+  color: #fff !important;
+}
+
+/* Back / Forward fade: out to white, then in — same timing as the click transition. */
+@view-transition { navigation: auto; }
+::view-transition { background: #fff; }
+::view-transition-group(root) { animation: none; }
+::view-transition-old(root) { mix-blend-mode: normal; animation: dhk-vt-out .25s ease both; }
+::view-transition-new(root) { mix-blend-mode: normal; animation: dhk-vt-in .35s ease .25s both; }
+@keyframes dhk-vt-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes dhk-vt-in { from { opacity: 0; } to { opacity: 1; } }
+html.vt-back body::before { display: none; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } ::view-transition-old(root) { opacity: 0; } }
+
+/* ==========================================================================
+   Typography polish (all pages) — no single word left alone on the last line.
+   - paragraphs / lists / captions: "pretty" avoids orphans on the last line
+   - headings and centered text blocks: "balance" evens out the line lengths
+   ========================================================================== */
+p, li, figcaption, blockquote, dd { text-wrap: pretty; }
+h1, h2, h3, h4, .eyebrow, .section-lede, .room-tagline, .exp-intro-text,
+.room-intro p, .room-features-heading p, .highlight-expand-desc { text-wrap: balance; }
+.xp-body p { text-wrap: balance; }
+
+/* Highlights cards: "Find Out More" is a real link to the Experiences page.
+   The link is stretched over the whole card so tapping anywhere on the card goes there too. */
+.highlights-section .stay-card .card-cta { text-decoration: none; }
+.highlights-section .stay-card .card-cta::after { content: ""; position: absolute; inset: 0; z-index: 2; }

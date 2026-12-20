@@ -4,7 +4,15 @@
   <meta charset="UTF-8" />
   <!-- Smooth cross-page transitions: hide the page instantly (before first paint)
        so book-now.js can fade it in — this inline script MUST stay first in <head>. -->
-  <script>document.documentElement.classList.add("is-preload");</script>
+  <script>document.documentElement.classList.add("is-preload");if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("is-embed");</script>
+  <script>/* Back / Forward: same white fade as a click (view transition; clicks keep their own fade) */
+(function(){var r=document.documentElement,n=function(){};
+addEventListener("pageswap",function(e){if(e.viewTransition&&(!e.activation||e.activation.navigationType!=="traverse")){e.viewTransition.ready.catch(n);e.viewTransition.skipTransition();}});
+addEventListener("pagereveal",function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(n);
+var a=window.navigation&&navigation.activation;
+if(!a||a.navigationType!=="traverse"){v.skipTransition();return;}
+r.classList.add("vt-back");r.classList.remove("is-preload");if(document.body)document.body.classList.remove("is-leaving");
+var done=function(){r.classList.remove("vt-back","is-preload");};v.finished.then(done,done);});})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b6e70" />
   <meta name="description" content="Reserve your stay at Dhaankolhu Rasdhoo Island — a quiet stretch of the Indian Ocean, kept simple, kept beautiful." />
@@ -25,7 +33,7 @@
     <header class="site-header" id="site-header">
       <a class="brand-lockup" href="./" aria-label="Dhaankolhu Rasdhoo Island home"><img class="brand-mark" src="img/logo/logo-white.png" alt="Dhaankolhu Rasdhoo Island logo" /></a>
       <div class="header-nav-group">
-        <nav class="desktop-nav" aria-label="Primary navigation"><a href="index.html#about">About</a><a href="index.html#experience">Experience</a><div class="nav-dropdown"><a href="family-room.html" class="nav-dropdown-trigger">Accommodation<svg class="nav-dropdown-chevron" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="nav-dropdown-panel"><a href="double-room.html">Double Room</a><a href="triple-room.html">Triple Room</a><a href="family-room.html">Family Room</a></div></div><a href="offers.html">Offers</a><div class="nav-dropdown"><a href="index.html#highlights" class="nav-dropdown-trigger" data-nav-noop>Others<svg class="nav-dropdown-chevron" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="nav-dropdown-panel"><a href="index.html#highlights">Highlights</a><a href="index.html#gallery">Gallery</a></div></div></nav>
+        <nav class="desktop-nav" aria-label="Primary navigation"><a href="index.html#about">About</a><div class="nav-dropdown"><a href="family-room.html" class="nav-dropdown-trigger">Accommodation<svg class="nav-dropdown-chevron" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="nav-dropdown-panel"><a href="double-room.html">Double Room</a><a href="triple-room.html">Triple Room</a><a href="family-room.html">Family Room</a></div></div><a href="experience.html">Experience</a><div class="nav-dropdown"><a href="index.html#highlights" class="nav-dropdown-trigger" data-nav-noop>Others<svg class="nav-dropdown-chevron" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="nav-dropdown-panel"><a href="index.html#highlights">Highlights</a><a href="index.html#gallery">Gallery</a></div></div></nav>
         <!-- "Book now" doesn't make sense in the header while you're already
              on the booking page, so the right slot is left to the chat-bubble
              contact trigger (floating, docked separately below) instead of a CTA. -->
@@ -77,11 +85,10 @@
         <span class="eyebrow">The local island edit</span>
         <nav aria-label="Mobile navigation">
           <a href="index.html#about"><span>01</span>About</a>
-          <a href="index.html#experience"><span>02</span>Experience</a>
-          <a href="family-room.html"><span>03</span>Accommodation</a>
-          <a href="offers.html"><span>04</span>Offers</a>
-          <a href="index.html#highlights"><span>05</span>Highlights</a>
-          <a href="index.html#gallery"><span>06</span>Gallery</a>
+          <a href="family-room.html"><span>02</span>Accommodation</a>
+          <a href="experience.html"><span>03</span>Experience</a>
+          <a href="index.html#highlights"><span>04</span>Highlights</a>
+          <a href="index.html#gallery"><span>05</span>Gallery</a>
         </nav>
         <div class="mobile-menu-divider"></div>
         <button class="mobile-book-now js-scroll-top" type="button">Book now</button>
@@ -89,216 +96,166 @@
     </div>
 
     <main>
-      <section class="bk-flow-section section-shell" id="booking-flow">
-        <div class="bk-rail-outer">
-          <div class="bk-rail" id="bk-rail">
-            <div class="bk-rail-indicator" aria-hidden="true"></div>
-            <button class="bk-rail-step is-active" data-step="1" type="button" disabled>
-              <svg class="bk-rail-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5H20.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 3V6.2M16 3V6.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-              <span class="bk-rail-label">Dates</span>
-            </button>
-            <button class="bk-rail-step" data-step="2" type="button" disabled>
-              <svg class="bk-rail-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 19V7.5C3.5 6.67 4.17 6 5 6H10.5C11.33 6 12 6.67 12 7.5V13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 13H19C19.83 13 20.5 13.67 20.5 14.5V19" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 19H21.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="6.75" cy="9.25" r="1.35" stroke="currentColor" stroke-width="1.5"/></svg>
-              <span class="bk-rail-label">Your Stay</span>
-            </button>
-            <button class="bk-rail-step" data-step="3" type="button" disabled>
-              <svg class="bk-rail-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.3" r="3.3" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20c0-3.87 3.36-6.5 7.5-6.5s7.5 2.63 7.5 6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-              <span class="bk-rail-label">Your Details</span>
-            </button>
-            <button class="bk-rail-step" data-step="4" type="button" disabled>
-              <svg class="bk-rail-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.3" stroke="currentColor" stroke-width="1.7"/><path d="M9 3.5H15V5.5C15 6.05 14.55 6.5 14 6.5H10C9.45 6.5 9 6.05 9 5.5V3.5Z" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 12.5L11 15L15.5 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span class="bk-rail-label">Review</span>
-            </button>
-            <button class="bk-rail-step bk-rail-step-fixed" data-step="5" type="button">
-              <svg class="bk-rail-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20L20.5 12L4 4L4 10.5L14.5 12L4 13.5L4 20Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-              <span class="bk-rail-label">Send</span>
-            </button>
+      <section class="op-section bk-mode-stay" id="booking-flow">
+        <div class="op-card">
+          <div class="op-head">
+            <span class="op-eyebrow" id="bk-head-eyebrow">Booking Inquiry</span>
+            <h1 id="bk-head-title">Reserve your stay</h1>
+            <p id="bk-head-sub">Choose your dates and room. This is an inquiry, not a charge — our island team confirms availability on WhatsApp.</p>
           </div>
-        </div>
 
-        <div class="bk-grid">
-          <div class="bk-panel">
+          <div class="op-panel">
             <form id="bk-form" novalidate>
-
-              <!-- Step 1 — Dates & Party -->
-              <div class="bk-step is-current" data-step="1">
-                <div class="bk-step-head">
-                  <h2>When are you sailing in?</h2>
-                  <p>Pick your arrival and departure dates.</p>
-                </div>
-                <div class="bk-field-row">
-                  <div class="bk-field">
-                    <label for="bk-arrival-trigger">Arrival</label>
-                    <div class="bk-date-field">
-                      <svg class="bk-date-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3.5" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.5H20.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 3V6.2M16 3V6.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                      <button type="button" class="bk-date-trigger" id="bk-arrival-trigger" data-empty="true" aria-haspopup="dialog" aria-expanded="false">dd/mm/yyyy</button>
-                      <input type="hidden" id="bk-arrival" name="arrival" required />
-                    </div>
-                    <input type="hidden" id="bk-arrival-time" name="arrivalTime" value="14:00" />
+              <div class="op-grid">
+                <div class="op-title"><span>01</span>Your details</div>
+                <div class="op-field op-name" data-op="name">
+                  <div class="op-label"><label for="bk-name">Full Name <i>*</i></label></div>
+                  <div class="op-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.800"/><path d="M4.500 20c.8-3.500 3.800-5.200 7.500-5.200s6.700 1.700 7.500 5.200"/></svg>
+                    <input type="text" id="bk-name" name="name" placeholder="Your name" autocomplete="name" required />
                   </div>
-                  <div class="bk-field">
-                    <label for="bk-departure-trigger">Departure</label>
-                    <div class="bk-date-field">
-                      <svg class="bk-date-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3.5" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.5H20.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 3V6.2M16 3V6.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                      <button type="button" class="bk-date-trigger" id="bk-departure-trigger" data-empty="true" aria-haspopup="dialog" aria-expanded="false">dd/mm/yyyy</button>
-                      <input type="hidden" id="bk-departure" name="departure" required />
+                </div>
+
+                <div class="op-field op-email" data-op="email">
+                  <div class="op-label"><label for="bk-email">Email <i>*</i></label></div>
+                  <div class="op-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="6" width="17" height="12" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+                    <input type="email" id="bk-email" name="email" placeholder="you@example.com" autocomplete="email" required />
+                  </div>
+                </div>
+
+                <div class="op-field op-phone" data-op="phone">
+                  <div class="op-label"><label for="bk-phone">Contact Number <i>*</i></label></div>
+                  <div class="op-phone-row">
+                    <div class="op-code" id="bk-code-select">
+                      <button type="button" class="op-code-btn" id="bk-code-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="op-code-flag" id="bk-code-flag">🇲🇻</span>
+                        <span id="bk-code-value">+960</span>
+                        <span class="op-code-caret">▾</span>
+                      </button>
+                      <div class="bk-code-panel" id="bk-code-panel">
+                        <input type="text" class="bk-code-search" id="bk-code-search" placeholder="Search country or code" autocomplete="off" />
+                        <div class="bk-code-list" id="bk-code-list" role="listbox" aria-label="Country code"></div>
+                      </div>
                     </div>
+                    <input type="tel" id="bk-phone" name="phone" placeholder="700 2020" inputmode="numeric" required />
+                  </div>
+                  <span class="op-hint" id="bk-phone-hint">Pick your country code, then type your number</span>
+                </div>
+
+                <div class="op-title"><span>02</span><b id="bk-s2-heading">Dates &amp; guests</b></div>
+                <div class="op-field op-arrival" data-op="arrival">
+                  <div class="op-label"><label for="bk-arrival-trigger" id="bk-arrival-label">Arrival <i>*</i></label><small id="bk-arrival-small">Check-in 1:00 PM</small></div>
+                  <div class="op-date-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg>
+                    <button type="button" class="op-date" id="bk-arrival-trigger" data-empty="true" aria-haspopup="dialog" aria-expanded="false">Select date</button>
+                    <input type="hidden" id="bk-arrival" name="arrival" required />
+                    <input type="hidden" id="bk-arrival-time" name="arrivalTime" value="13:00" />
+                  </div>
+                </div>
+
+                <div class="op-field op-departure" data-op="departure" data-only="stay">
+                  <div class="op-label"><label for="bk-departure-trigger">Departure <i>*</i></label><small>Check-out 12:00 PM</small></div>
+                  <div class="op-date-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg>
+                    <button type="button" class="op-date" id="bk-departure-trigger" data-empty="true" aria-haspopup="dialog" aria-expanded="false">Select date</button>
+                    <input type="hidden" id="bk-departure" name="departure" required />
                     <input type="hidden" id="bk-departure-time" name="departureTime" value="12:00" />
                   </div>
                 </div>
-                <div class="bk-field-row bk-field-row-single">
-                  <div class="bk-field">
-                    <label for="bk-pax">Number of pax</label>
-                    <div class="bk-pax">
-                      <button type="button" class="bk-pax-btn" id="bk-pax-minus" aria-label="Fewer guests">&minus;</button>
-                      <input type="number" id="bk-pax" name="pax" min="1" max="10" step="1" inputmode="numeric" placeholder="&mdash;" />
-                      <button type="button" class="bk-pax-btn" id="bk-pax-plus" aria-label="More guests">+</button>
-                    </div>
-                    <span class="bk-hint">Total number of guests staying</span>
-                  </div>
-                </div>
-              </div>
 
-              <!-- Step 2 — Choose Your Stay -->
-              <div class="bk-step" data-step="2">
-                <div class="bk-step-head">
-                  <h2>Choose your stay</h2>
-                  <p>Three ways to settle into the rhythm of the island. Pick the one that suits your party.</p>
-                </div>
-                <div class="bk-room-grid" id="bk-room-grid">
-                  <div class="bk-room" data-room="Double Room" data-price="65" tabindex="0" role="button" aria-pressed="false">
-                    <div class="bk-room-check">✓</div>
-                    <div class="bk-room-media">
-                      <div class="bk-room-img-wrap" data-room-gallery>
-                        <img loading="lazy" decoding="async" class="bk-room-photo" src="img/room/double.webp" alt="Double Room" data-angles="img/room/double.webp|img/room/double1.webp|img/room/double2.webp" />
-                      </div>
-                      <div class="bk-room-angles" role="tablist" aria-label="Double Room angles">
-                        <button type="button" class="bk-room-angle is-active" style="background-image:url('img/room/double.webp')" aria-label="Angle 1 of 3" aria-pressed="true"></button>
-                        <button type="button" class="bk-room-angle" style="background-image:url('img/room/double1.webp')" aria-label="Angle 2 of 3" aria-pressed="false"></button>
-                        <button type="button" class="bk-room-angle" style="background-image:url('img/room/double2.webp')" aria-label="Angle 3 of 3" aria-pressed="false"></button>
-                      </div>
-                    </div>
-                    <div class="bk-room-body">
-                      <h3>Double Room</h3>
-                      <p>A relaxed room built for two, steps from the shoreline.</p>
-                      <div class="bk-room-price"><span>Per night</span><strong>$65<small>+tax</small></strong></div>
-                      <a class="bk-room-more-details" href="double-room.html">More Details <span aria-hidden="true">→</span></a>
-                    </div>
-                  </div>
-                  <div class="bk-room" data-room="Triple Room" data-price="80" tabindex="0" role="button" aria-pressed="false">
-                    <div class="bk-room-check">✓</div>
-                    <div class="bk-room-media">
-                      <div class="bk-room-img-wrap" data-room-gallery>
-                        <img loading="lazy" decoding="async" class="bk-room-photo" src="img/room/triple.webp" alt="Triple Room" data-angles="img/room/triple.webp|img/room/triple1.webp|img/room/triple2.webp" />
-                      </div>
-                      <div class="bk-room-angles" role="tablist" aria-label="Triple Room angles">
-                        <button type="button" class="bk-room-angle is-active" style="background-image:url('img/room/triple.webp')" aria-label="Angle 1 of 3" aria-pressed="true"></button>
-                        <button type="button" class="bk-room-angle" style="background-image:url('img/room/triple1.webp')" aria-label="Angle 2 of 3" aria-pressed="false"></button>
-                        <button type="button" class="bk-room-angle" style="background-image:url('img/room/triple2.webp')" aria-label="Angle 3 of 3" aria-pressed="false"></button>
-                      </div>
-                    </div>
-                    <div class="bk-room-body">
-                      <h3>Triple Room</h3>
-                      <p>Extra space to spread out, ideal for three sharing the stay.</p>
-                      <div class="bk-room-price"><span>Per night</span><strong>$80<small>+tax</small></strong></div>
-                      <a class="bk-room-more-details" href="triple-room.html">More Details <span aria-hidden="true">→</span></a>
-                    </div>
-                  </div>
-                  <div class="bk-room" data-room="Family Room" data-price="95" tabindex="0" role="button" aria-pressed="false">
-                    <div class="bk-room-check">✓</div>
-                    <div class="bk-room-media">
-                      <div class="bk-room-img-wrap" data-room-gallery>
-                        <img loading="lazy" decoding="async" class="bk-room-photo" src="img/room/family%20room.webp" alt="Family Room" data-angles="img/room/family%20room.webp|img/room/family1.webp|img/room/family1.webp" />
-                      </div>
-                      <div class="bk-room-angles" role="tablist" aria-label="Family Room angles">
-                        <button type="button" class="bk-room-angle is-active" style="background-image:url('img/room/family%20room.webp')" aria-label="Angle 1 of 3" aria-pressed="true"></button>
-                        <button type="button" class="bk-room-angle" style="background-image:url('img/room/family1.webp')" aria-label="Angle 2 of 3" aria-pressed="false"></button>
-                        <button type="button" class="bk-room-angle" style="background-image:url('img/room/family1.webp')" aria-label="Angle 3 of 3" aria-pressed="false"></button>
-                      </div>
-                    </div>
-                    <div class="bk-room-body">
-                      <h3>Family Room</h3>
-                      <p>The largest of the three, with room enough for the whole family.</p>
-                      <div class="bk-room-price"><span>Per night</span><strong>$95<small>+tax</small></strong></div>
-                      <a class="bk-room-more-details" href="family-room.html">More Details <span aria-hidden="true">→</span></a>
-                    </div>
+                <div class="op-field op-adults">
+                  <div class="op-label"><label for="bk-adults">Adults</label></div>
+                  <div class="op-pax">
+                    <button type="button" class="op-pax-btn" id="bk-adults-minus" aria-label="Fewer adults">&minus;</button>
+                    <input type="number" id="bk-adults" name="adults" min="1" max="10" step="1" inputmode="numeric" value="2" aria-label="Number of adults" />
+                    <button type="button" class="op-pax-btn" id="bk-adults-plus" aria-label="More adults">+</button>
                   </div>
                 </div>
-                <p class="bk-hint bk-occupancy-note" id="bk-occupancy-note" hidden></p>
-              </div>
 
-              <!-- Step 3 — Your Details -->
-              <div class="bk-step" data-step="3">
-                <div class="bk-step-head">
-                  <h2>Who should we expect?</h2>
-                  <p>Share a few details and our island team will shape a considered stay around you.</p>
-                </div>
-                <div class="bk-field-row">
-                  <div class="bk-field bk-field-icon">
-                    <label for="bk-name">Full name</label>
-                    <div class="bk-input-wrap">
-                      <svg class="bk-input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 20.2c1.2-3.4 4-5.4 7.5-5.4s6.3 2 7.5 5.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                      <input type="text" id="bk-name" name="name" placeholder="Your name" required />
-                    </div>
-                  </div>
-                  <div class="bk-field bk-field-icon">
-                    <label for="bk-email">Email</label>
-                    <div class="bk-input-wrap">
-                      <svg class="bk-input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 6.5h17v11h-17v-11Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 7l8 6.2L20 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                      <input type="email" id="bk-email" name="email" placeholder="you@example.com" required />
-                    </div>
+                <div class="op-field op-children">
+                  <div class="op-label"><label for="bk-children">Children</label></div>
+                  <div class="op-pax">
+                    <button type="button" class="op-pax-btn" id="bk-children-minus" aria-label="Fewer children">&minus;</button>
+                    <input type="number" id="bk-children" name="children" min="0" max="9" step="1" inputmode="numeric" value="0" aria-label="Number of children" />
+                    <button type="button" class="op-pax-btn" id="bk-children-plus" aria-label="More children">+</button>
                   </div>
                 </div>
-                <div class="bk-field-row bk-field-row-single">
-                  <div class="bk-field">
-                    <label for="bk-phone">Contact number</label>
-                    <div class="bk-phone-row">
-                      <div class="bk-code-select" id="bk-code-select">
-                        <button type="button" class="bk-code-trigger" id="bk-code-trigger" aria-haspopup="listbox" aria-expanded="false">
-                          <span class="bk-code-flag" id="bk-code-flag">🇲🇻</span>
-                          <span class="bk-code-value" id="bk-code-value">+960</span>
-                          <span class="bk-code-caret">▾</span>
-                        </button>
-                        <div class="bk-code-panel" id="bk-code-panel">
-                          <input type="text" class="bk-code-search" id="bk-code-search" placeholder="Search country or code" autocomplete="off" />
-                          <div class="bk-code-list" id="bk-code-list" role="listbox" aria-label="Country code"></div>
+
+                <div class="op-title" data-only="stay"><span>03</span>Choose your room</div>
+                <div class="op-title" data-only="activity"><span>03</span>Your activity</div>
+                <div class="op-field op-rooms" data-op="activity" data-only="activity">
+                  <div class="op-label"><label>Activity</label><small id="bk-act-small">Same rate for any group size</small></div>
+                  <div class="op-room-grid op-act-grid" id="bk-act-fixed"></div>
+                  <p class="op-note" id="bk-act-note" hidden></p>
+                </div>
+                <div class="op-field op-rooms" data-op="room" data-only="stay">
+                  <div class="op-label"><label>Room <i>*</i></label><small>Per night</small></div>
+                  <div class="op-room-grid" id="bk-room-grid" data-only="stay">
+                    <div class="op-room" data-room="Double Room" data-price="65" tabindex="0" role="button" aria-pressed="false">
+                      <div class="op-media">
+                        <div class="op-photo" data-room-gallery>
+                          <img class="op-img" loading="lazy" decoding="async" src="img/room/double.webp" alt="Double Room" data-angles="img/room/double.webp|img/room/double1.webp|img/room/double2.webp" />
+                          <button type="button" class="op-expand" aria-label="Enlarge Double Room photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
+                          <span class="op-check" aria-hidden="true">✓</span>
                         </div>
+                        <div class="op-angles" role="tablist" aria-label="Double Room photos"><button type="button" class="op-angle is-active" style="background-image:url('img/room/double.webp')" aria-label="Photo 1 of 3" aria-pressed="true"></button><button type="button" class="op-angle" style="background-image:url('img/room/double1.webp')" aria-label="Photo 2 of 3" aria-pressed="false"></button><button type="button" class="op-angle" style="background-image:url('img/room/double2.webp')" aria-label="Photo 3 of 3" aria-pressed="false"></button></div>
                       </div>
-                      <input type="tel" id="bk-phone" name="phone" placeholder="700 2020" inputmode="numeric" required />
+                      <div class="op-room-body">
+                        <div class="op-room-top"><h3>Double Room</h3><em>$65 <small>+tax</small></em></div>
+                        <p class="op-room-desc">A relaxed room built for two, steps from the shoreline.</p>
+                        <a class="op-details" href="double-room.html">More details →</a>
+                      </div>
                     </div>
-                    <span class="bk-hint" id="bk-phone-hint">Pick your country code, then type your number</span>
+                    <div class="op-room" data-room="Triple Room" data-price="80" tabindex="0" role="button" aria-pressed="false">
+                      <div class="op-media">
+                        <div class="op-photo" data-room-gallery>
+                          <img class="op-img" loading="lazy" decoding="async" src="img/room/triple.webp" alt="Triple Room" data-angles="img/room/triple.webp|img/room/triple1.webp|img/room/triple2.webp" />
+                          <button type="button" class="op-expand" aria-label="Enlarge Triple Room photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
+                          <span class="op-check" aria-hidden="true">✓</span>
+                        </div>
+                        <div class="op-angles" role="tablist" aria-label="Triple Room photos"><button type="button" class="op-angle is-active" style="background-image:url('img/room/triple.webp')" aria-label="Photo 1 of 3" aria-pressed="true"></button><button type="button" class="op-angle" style="background-image:url('img/room/triple1.webp')" aria-label="Photo 2 of 3" aria-pressed="false"></button><button type="button" class="op-angle" style="background-image:url('img/room/triple2.webp')" aria-label="Photo 3 of 3" aria-pressed="false"></button></div>
+                      </div>
+                      <div class="op-room-body">
+                        <div class="op-room-top"><h3>Triple Room</h3><em>$80 <small>+tax</small></em></div>
+                        <p class="op-room-desc">Extra space to spread out, ideal for three sharing the stay.</p>
+                        <a class="op-details" href="triple-room.html">More details →</a>
+                      </div>
+                    </div>
+                    <div class="op-room" data-room="Family Room" data-price="95" tabindex="0" role="button" aria-pressed="false">
+                      <div class="op-media">
+                        <div class="op-photo" data-room-gallery>
+                          <img class="op-img" loading="lazy" decoding="async" src="img/room/family%20room.webp" alt="Family Room" data-angles="img/room/family%20room.webp|img/room/family1.webp|img/room/family1.webp" />
+                          <button type="button" class="op-expand" aria-label="Enlarge Family Room photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
+                          <span class="op-check" aria-hidden="true">✓</span>
+                        </div>
+                        <div class="op-angles" role="tablist" aria-label="Family Room photos"><button type="button" class="op-angle is-active" style="background-image:url('img/room/family%20room.webp')" aria-label="Photo 1 of 3" aria-pressed="true"></button><button type="button" class="op-angle" style="background-image:url('img/room/family1.webp')" aria-label="Photo 2 of 3" aria-pressed="false"></button><button type="button" class="op-angle" style="background-image:url('img/room/family1.webp')" aria-label="Photo 3 of 3" aria-pressed="false"></button></div>
+                      </div>
+                      <div class="op-room-body">
+                        <div class="op-room-top"><h3>Family Room</h3><em>$95 <small>+tax</small></em></div>
+                        <p class="op-room-desc">The largest of the three, with room enough for the whole family.</p>
+                        <a class="op-details" href="family-room.html">More details →</a>
+                      </div>
+                    </div>
                   </div>
+                  <p class="op-note" id="bk-occupancy-note" hidden></p>
                 </div>
               </div>
 
-              <!-- Step 4 — Review -->
-              <div class="bk-step" data-step="4">
-                <div class="bk-step-head">
-                  <h2>Review your booking</h2>
-                  <p>Everything below is what we'll hold for you. Download your booking summary, then confirm to continue on WhatsApp.</p>
-                </div>
-                <div class="bk-review-list" id="bk-review-list"></div>
-                <div class="bk-review-download">
-                  <div class="bk-download-row">
-                    <a class="bk-btn bk-btn-download" id="bk-review-download-link" href="#" download>Download Booking Summary PDF <span>↓</span></a>
-                    <span class="bk-download-cursor" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 3.5 6 17.5 9.6 14.2 11.7 19.4 14 18.4 11.9 13.2 16.6 12.8 6 3.5Z" fill="#17232a" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
-                    </span>
-                  </div>
-                  <div class="bk-download-notice">
-                    <span class="bk-download-notice-icon">!</span>
-                    <p><strong>Download the PDF</strong> — required to continue.</p>
-                  </div>
+              <div class="op-contact" id="bk-contact">
+                <span class="op-contact-logo" role="img" aria-label="Dhaankolhu Rasdhoo Island"></span>
+                <span class="op-contact-label">Need help? Reach us directly</span>
+                <div class="op-contact-list">
+                  <a href="mailto:info@dhaankolhu.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4.500 7 12 12.500 19.500 7"/></svg>info@dhaankolhu.com</a>
+                  <a href="tel:+9609898130"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>+960 989 8130</a>
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.100 7-11.500A7 7 0 0 0 5 9.500C5 14.900 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>North Ari Atoll, Maldives</span>
                 </div>
               </div>
+              <p class="op-error" id="bk-form-error" hidden>Please fill in the highlighted fields.</p>
 
-              <div class="bk-actions" id="bk-actions">
-                <span class="bk-next-wrap">
-                  <button type="button" class="bk-btn bk-btn-primary" id="bk-next" disabled>Next <span>→</span></button>
-                  <span class="bk-download-cursor bk-next-cursor" id="bk-next-cursor" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 3.5 6 17.5 9.6 14.2 11.7 19.4 14 18.4 11.9 13.2 16.6 12.8 6 3.5Z" fill="#17232a" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
-                  </span>
-                </span>
+              <div class="op-foot" id="bk-actions">
+                <div class="op-total">
+                  <span class="op-total-label">Estimated Total</span>
+                  <strong id="bk-ticket-total">—</strong>
+                  <span class="op-total-note" id="bk-total-note">Pick your dates and a room</span>
+                </div>
+                <button type="button" class="op-send" id="bk-next">Send inquiry <span aria-hidden="true">→</span></button>
               </div>
             </form>
 
@@ -306,6 +263,15 @@
               <span class="bk-step-eyebrow" style="display:block;">One step left</span>
               <h2><span style="white-space:nowrap;">Send this on</span> <em>WhatsApp</em></h2>
               <p>Your booking isn't confirmed yet. Tap below to send your summary on WhatsApp so our team can confirm availability.</p>
+
+              <div class="bk-download-step">
+                <span class="bk-download-label">Step 1 of 2</span>
+                <button type="button" class="bk-btn bk-btn-download-summary" id="bk-download-summary">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+                  <span>Download booking summary</span>
+                </button>
+                <p class="bk-download-hint" id="bk-download-hint">Download the summary first, then send it on WhatsApp.</p>
+              </div>
 
               <div class="bk-success-actions">
                 <a class="bk-btn bk-btn-whatsapp" id="bk-whatsapp-link" href="#" target="_blank" rel="noopener">
@@ -315,38 +281,13 @@
                 </a>
               </div>
 
+              <button type="button" class="bk-success-backlink" id="bk-back-form">← Back to edit details</button>
+
               <div class="bk-success-note">
                 <span class="bk-success-note-icon">!</span>
                 <p><strong>Not opening?</strong> Message +960 989 8130.</p>
               </div>
             </div>
-          </div>
-
-          <div class="bk-ticket-wrap reveal">
-            <div class="bk-ticket" id="bk-ticket">
-              <div class="bk-ticket-top">
-                <span class="bk-ticket-eyebrow">Your reservation note</span>
-              </div>
-              <div class="bk-ticket-perf"></div>
-              <div class="bk-ticket-tear"></div>
-              <div class="bk-ticket-body">
-                <div class="bk-ticket-table">
-                <div class="bk-ticket-row is-empty" data-field="checkin"><span>Check-in</span><span>—</span></div>
-                <div class="bk-ticket-row is-empty" data-field="checkout"><span>Check-out</span><span>—</span></div>
-                <div class="bk-ticket-row is-empty" data-field="nights"><span>Nights</span><span>—</span></div>
-                <div class="bk-ticket-row is-empty" data-field="pax"><span>Pax</span><span>&mdash;</span></div>
-                <div class="bk-ticket-row is-empty" data-field="room"><span>Room category</span><span>Not chosen yet</span></div>
-                <div class="bk-ticket-row is-empty" data-field="name"><span>Name</span><span>—</span></div>
-                <div class="bk-ticket-row is-empty" data-field="phone"><span>Contact</span><span>—</span></div>
-                </div>
-                <div class="bk-ticket-total">
-                  <span>Estimated total</span>
-                  <strong id="bk-ticket-total">—</strong>
-                </div>
-                <div class="bk-ticket-code" id="bk-ticket-code">We'll confirm the details with you on WhatsApp</div>
-              </div>
-            </div>
-            <p class="bk-ticket-note">This is an enquiry, not a charge — our island team will follow up on WhatsApp to confirm availability before anything is booked.</p>
           </div>
         </div>
       </section>
@@ -360,7 +301,7 @@
         <span class="footer-v2-tag">Local Island</span>
         <div class="footer-v2-socials">
           <a class="footer-v2-social-btn" href="mailto:info@dhaankolhu.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 7L12 12.5L19.5 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          <a class="footer-v2-social-btn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.5 8.5h2V5.6c-.35-.05-1.53-.15-2.9-.15-2.87 0-4.84 1.75-4.84 4.97v2.63H6.4v3.3h2.86V21h3.4v-4.65h2.75l.44-3.3h-3.19V10.8c0-.96.27-1.6 1.64-1.6Z" fill="currentColor"/></svg></a>
+          <a class="footer-v2-social-btn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17.5 3h-2.75A4.75 4.75 0 0 0 10 7.75V10H7v4h3v7h4v-7h3l.75-4H14V8a1 1 0 0 1 1-1h2.5z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           <a class="footer-v2-social-btn" href="https://www.instagram.com/dhaankolhu/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.6"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg></a>
         </div>
         <p class="footer-v2-desc">A peaceful beach destination where the ocean meets serenity. Nestled along the turquoise shores of Rasdhoo, we offer an authentic taste of local island life paired with effortless comfort. Relax, unwind, and create lasting memories by the sea.</p>
@@ -372,13 +313,10 @@
       </div>
       <div class="footer-v2-bottom">
         <span>© 2026 Dhaankolhu Rasdhoo Island. All rights reserved.</span>
-        <div class="footer-v2-legal"><span>Website Designed &amp; Developed by <a href="https://www.ad-flare.org/" target="_blank" rel="noopener noreferrer">AdFlare</a></span></div>
+        <div class="footer-v2-legal"><span>Website Designed &amp; Developed by <a href="https://www.adflareph.com/" target="_blank" rel="noopener noreferrer">AdFlare</a></span></div>
       </div>
     </footer>
   </div>
-  <!-- jsPDF: generates the booking summary as a real PDF file
-       so guests can share/download an actual document (not just text). -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
   <!-- Room photo viewer: same "grow from the card" morph used on the main
        site (index.html's highlight-expand-overlay) — reuses the identical
@@ -409,7 +347,7 @@
     </div>
   </div>
 
-
+  <script src="activity-data.js"></script>
   <script src="book-now.js"></script>
   <script src="smooth-ux.js" defer></script>
 </body>

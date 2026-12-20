@@ -6,8 +6,9 @@
 .discover-video-hero {
   position: relative;
   width: 100%;
-  height: 100vh;
-  min-height: 560px;
+  height: calc(100vh - 72px);   /* a little of the white page peeks out under the video */
+  height: calc(100svh - 72px);
+  min-height: 480px;
   overflow: hidden;
   background: #0b1517;
 }
@@ -61,7 +62,7 @@
 }
 
 @media (max-width: 640px) {
-  .discover-video-hero { height: 100svh; min-height: 480px; }
+  .discover-video-hero { height: calc(100svh - 56px); min-height: 420px; }
 }
 
 /* ==========================================================================

@@ -8,7 +8,7 @@
    inside the first IIFE, so the second IIFE's use of it threw
    "PAGE_TRANSITION_MS is not defined" the moment anyone clicked (or
    Enter-keyed) an "Other Rooms" card. */
-var PAGE_TRANSITION_MS = 220;
+var PAGE_TRANSITION_MS = 260;
 
 (function () {
   "use strict";
@@ -25,6 +25,7 @@ var PAGE_TRANSITION_MS = 220;
     if (!link) return;
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (link.target && link.target !== "_self") return;
+    if (link.hasAttribute("download") || link.protocol === "blob:") return; /* file saves are not page switches */
 
     var href = link.getAttribute("href");
     if (!href || href.charAt(0) === "#") return;
@@ -384,4 +385,219 @@ initRoomDetailImageDrift(".room-offers-grid .offer-card-media", 60);
       go();
     });
   });
+})();
+
+/* ==========================================================================
+   Room photo viewer — click any photo in the 3-photo strip to open it
+   full-screen, same look and "grow from the photo" morph as the room viewer
+   in book-now.html. Browses the room's own photos (data-photos) with the
+   prev/next arrows, the thumbnail row, the keyboard (← → Esc) or a swipe.
+   Reuses the .highlight-expand-* base classes from style.css; the room
+   viewer-specific styling lives in room-detail.css.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var gallery = document.querySelector(".room-gallery");
+  var overlay = document.getElementById("room-expand-overlay");
+  if (!gallery || !overlay) return;
+
+  var frames = Array.prototype.slice.call(gallery.querySelectorAll(".room-gallery-frame"));
+  if (!frames.length) return;
+
+  var backdrop = document.getElementById("room-expand-backdrop");
+  var panel = document.getElementById("room-expand-panel");
+  var panelImg = document.getElementById("room-expand-img");
+  var panelTitle = document.getElementById("room-expand-title");
+  var panelDesc = document.getElementById("room-expand-desc");
+  var panelThumbs = document.getElementById("room-expand-thumbs");
+  var closeBtn = document.getElementById("room-expand-close");
+  var prevBtn = document.getElementById("room-expand-prev");
+  var nextBtn = document.getElementById("room-expand-next");
+
+  var EXPAND_MS = 600;
+  var COLLAPSE_MS = 480;
+  var EASE_OPEN = "cubic-bezier(.16,1,.3,1)";
+  var EASE_CLOSE = "cubic-bezier(.4,0,.2,1)";
+
+  function abs(url) {
+    try { return new URL(url, window.location.href).href; } catch (err) { return url; }
+  }
+
+  /* the room's photos, in order, without repeats */
+  var firstImg = frames[0].querySelector("img");
+  var raw = (firstImg.getAttribute("data-photos") || firstImg.getAttribute("src") || "").split("|").filter(Boolean);
+  var photos = [];
+  raw.forEach(function (url) {
+    if (!photos.some(function (p) { return abs(p) === abs(url); })) photos.push(url);
+  });
+  if (!photos.length) return;
+
+  var titleEl = document.querySelector(".room-intro h1");
+  var title = titleEl ? titleEl.textContent.trim() : "";
+  var desc = (gallery.getAttribute("data-room-desc") || "").trim();
+
+  var activeFrame = null;
+  var activeIndex = 0;
+  var isAnimating = false;
+
+  function setPanelRect(rect, radius) {
+    panel.style.top = rect.top + "px";
+    panel.style.left = rect.left + "px";
+    panel.style.width = rect.width + "px";
+    panel.style.height = rect.height + "px";
+    panel.style.borderRadius = radius;
+  }
+
+  function getExpandedRect() {
+    return {
+      top: 0,
+      left: 0,
+      width: document.documentElement.clientWidth || window.innerWidth,
+      height: document.documentElement.clientHeight || window.innerHeight
+    };
+  }
+
+  function renderPanel() {
+    panelImg.src = photos[activeIndex];
+    panelImg.alt = title ? title + " — photo " + (activeIndex + 1) + " of " + photos.length : "";
+    panelTitle.textContent = title;
+    panelTitle.style.display = title ? "" : "none";
+    panelDesc.textContent = desc;
+    panelDesc.style.display = desc ? "" : "none";
+
+    panelThumbs.innerHTML = "";
+    if (photos.length > 1) {
+      photos.forEach(function (url, i) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "room-expand-thumb" + (i === activeIndex ? " is-active" : "");
+        btn.style.backgroundImage = "url('" + url + "')";
+        btn.setAttribute("aria-label", "Photo " + (i + 1) + " of " + photos.length);
+        btn.setAttribute("aria-pressed", i === activeIndex ? "true" : "false");
+        btn.addEventListener("click", function (event) {
+          event.stopPropagation();
+          if (i !== activeIndex) showPhoto(i);
+        });
+        panelThumbs.appendChild(btn);
+      });
+      panelThumbs.style.display = "";
+    } else {
+      panelThumbs.style.display = "none";
+    }
+    var single = photos.length < 2;
+    prevBtn.style.display = single ? "none" : "";
+    nextBtn.style.display = single ? "none" : "";
+  }
+
+  function showPhoto(index) {
+    activeIndex = (index + photos.length) % photos.length;
+    panel.classList.add("is-swapping");
+    window.setTimeout(function () {
+      renderPanel();
+      panel.classList.remove("is-swapping");
+    }, 220);
+  }
+
+  function openViewer(frame) {
+    if (isAnimating) return;
+    isAnimating = true;
+    activeFrame = frame;
+
+    var img = frame.querySelector("img");
+    var at = photos.map(abs).indexOf(abs(img.getAttribute("src")));
+    activeIndex = at > -1 ? at : 0;
+    renderPanel();
+
+    var startRect = frame.getBoundingClientRect();
+
+    overlay.classList.add("is-visible");
+    document.body.classList.add("room-viewer-open", "highlight-expand-lock");
+
+    panel.style.transition = "none";
+    setPanelRect(startRect, "0px");
+    panel.classList.add("is-active");
+    void panel.offsetWidth; /* force reflow so the next change animates */
+
+    requestAnimationFrame(function () {
+      panel.style.transition = ["top", "left", "width", "height"].map(function (p) {
+        return p + " " + EXPAND_MS + "ms " + EASE_OPEN;
+      }).join(", ");
+      backdrop.classList.add("is-visible");
+      setPanelRect(getExpandedRect(), "0px");
+    });
+
+    window.setTimeout(function () {
+      panel.classList.add("show-content");
+      isAnimating = false;
+      closeBtn.focus({ preventScroll: true });
+    }, EXPAND_MS);
+  }
+
+  function closeViewer() {
+    if (isAnimating || !activeFrame) return;
+    isAnimating = true;
+    panel.classList.remove("show-content");
+
+    var frame = activeFrame;
+    var endRect = frame.getBoundingClientRect();
+
+    backdrop.classList.remove("is-visible");
+    panel.style.transition = ["top", "left", "width", "height"].map(function (p) {
+      return p + " " + COLLAPSE_MS + "ms " + EASE_CLOSE;
+    }).join(", ");
+    setPanelRect(endRect, "0px");
+
+    window.setTimeout(function () {
+      panel.classList.remove("is-active");
+      overlay.classList.remove("is-visible");
+      document.body.classList.remove("room-viewer-open", "highlight-expand-lock");
+      isAnimating = false;
+      activeFrame = null;
+      frame.focus({ preventScroll: true });
+    }, COLLAPSE_MS);
+  }
+
+  /* make each photo in the strip clickable (mouse, touch, Enter / Space) */
+  frames.forEach(function (frame) {
+    frame.setAttribute("role", "button");
+    frame.setAttribute("tabindex", "0");
+    frame.setAttribute("aria-haspopup", "dialog");
+    frame.setAttribute("aria-label", "View " + (title || "room") + " photos");
+    frame.addEventListener("click", function () { openViewer(frame); });
+    frame.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      openViewer(frame);
+    });
+  });
+
+  closeBtn.addEventListener("click", closeViewer);
+  backdrop.addEventListener("click", closeViewer);
+  prevBtn.addEventListener("click", function () { showPhoto(activeIndex - 1); });
+  nextBtn.addEventListener("click", function () { showPhoto(activeIndex + 1); });
+
+  document.addEventListener("keydown", function (event) {
+    if (!panel.classList.contains("is-active") || isAnimating) return;
+    if (event.key === "Escape") closeViewer();
+    else if (event.key === "ArrowRight") showPhoto(activeIndex + 1);
+    else if (event.key === "ArrowLeft") showPhoto(activeIndex - 1);
+  });
+
+  /* swipe left / right on the photo (mobile) */
+  var touchX = null;
+  var touchY = null;
+  panel.addEventListener("touchstart", function (event) {
+    if (event.touches.length !== 1) { touchX = null; return; }
+    touchX = event.touches[0].clientX;
+    touchY = event.touches[0].clientY;
+  }, { passive: true });
+  panel.addEventListener("touchend", function (event) {
+    if (touchX === null || photos.length < 2 || isAnimating) return;
+    var dx = event.changedTouches[0].clientX - touchX;
+    var dy = event.changedTouches[0].clientY - touchY;
+    touchX = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    showPhoto(activeIndex + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 })();

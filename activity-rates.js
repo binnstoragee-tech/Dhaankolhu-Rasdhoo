@@ -46,7 +46,7 @@
   // instead of bailing out.
   var root = document.getElementById("ar-root") || document.createElement("div");
 
-  // false = empty frames (no photos yet). Set to true when photos are ready: img/activities/<slug>.webp (falls back to the site photo in f, else empty frame).
+  // false = empty frames (no photos yet). Set to true when photos are ready: img/experience/<slug>.webp (falls back to the site photo in f, else empty frame).
   var SHOW_IMAGES = false;
 
   var ICO = {
@@ -56,39 +56,11 @@
     evening: '<path d="M7.500 3h9v5.500a4.500 4.500 0 01-9 0z"/><path d="M12 13v7.500M8 21h8"/><path d="M7.500 8h9"/>',
     trips: '<circle cx="12" cy="12" r="9"/><path d="M15.700 8.300l-2 5.400-5.400 2 2-5.400z"/>'
   };
-  var CATS = [
-    { id: "all", label: "All", full: "All Activities" },
-    { id: "snorkel", label: "Snorkeling" },
-    { id: "fishing", label: "Fishing" },
-    { id: "evening", label: "Cruise & Dining" },
-    { id: "trips", label: "Day Trips & Expeditions" }
-  ];
+  var CATS = window.DHK_ACTIVITY_CATS || [];
   function catIcon(id) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[id] + "</svg>"; }
   var CAT_NAME = { snorkel: "Snorkeling", fishing: "Fishing", evening: "Cruise & Dining", trips: "Day Trips" };
 
-  // f = fallback photo already on the site (used until img/activities/<slug>.webp exists)
-  // t = [1 pax, 2 pax, 3+ pax]   g = group-only price (per person)   gl = price label   note = pax rule
-  var DATA = [
-    { n: "1 Spot Snorkeling", f: "img/experience/snorkeling.webp", c: "snorkel", d: "45 min", t: [40, 38, 35], i: ["Snorkel Gear", "Water", "Towel", "Guide", "GoPro Pics & Vids"], feat: true },
-    { n: "3 Spot Snorkeling", f: "img/experience/snorkeling.webp", c: "snorkel", d: "2 hr", t: [85, 85, 75], i: ["Snorkel Gear", "Water", "Towel", "Guide", "GoPro Pics & Vids"] },
-    { n: "Manta Snorkeling", f: "img/experience/snorkeling.webp", c: "snorkel", d: "1 hr 30 min", t: [90, 80, 70], i: ["Snorkel Gear", "Water", "Towel", "Guide", "GoPro Pics & Vids"] },
-    { n: "Turtle Snorkeling", f: "img/experience/turtle.webp", c: "snorkel", d: "1 hr 30 min", t: [55, 50, 45], i: ["Snorkel Gear", "Water", "Towel", "Guide", "GoPro Pics & Vids"], feat: true },
-    { n: "Gangehi Shark Quest", f: "img/experience/shark.webp", c: "snorkel", d: "1 hr 30 min", g: 70, note: "Min 4 pax", i: ["Snorkel Gear", "Water", "Towel", "Guide", "GoPro Pics & Vids"] },
-
-    { n: "Night Fishing with BBQ Dinner", f: "img/experience/fishing.webp", c: "fishing", d: "2 hr", t: [65, 60, 55], i: ["Fishing Equipment", "Water", "Snacks", "Guide"], feat: true },
-    { n: "Day Fishing with BBQ Dinner", f: "img/experience/fishing.webp", c: "fishing", d: "2 hr", t: [65, 60, 55], i: ["Fishing Equipment", "Water", "Snacks", "Guide"] },
-    { n: "Big Game Fishing", f: "img/experience/fishing.webp", c: "fishing", d: "Per hour", g: 90, gl: "per hour", note: "Max 5 pax", i: ["Fishing Equipment", "Water", "Snacks", "Guide"] },
-
-    { n: "Sunset Cruise", f: "img/experience/dolpin.webp", c: "evening", d: "2 hr", t: [85, 80, 70], i: ["Snacks", "Water", "Drone Pics & Vids"], feat: true },
-    { n: "Beach Dinner", c: "evening", d: "2 hr", t: [100, 85, 75], i: ["Meal"] },
-    { n: "Sandbank Dinner", c: "evening", d: "3 hr", t: [150, 120, 100], i: ["Meal"] },
-
-    { n: "Sandbank Full Day Trip", c: "trips", d: "7 hr", t: [60, 50, 40], i: ["Lunch", "Snorkel Gear", "Water", "Towel", "Guide", "GoPro Pics & Vids"], feat: true },
-    { n: "Island Hopping", c: "trips", d: "8 hr", g: 100, note: "Min 4 pax", i: ["Meal", "Guide"] },
-    { n: "Madivaru Camping", c: "trips", d: "17 hr", g: 200, note: "Min 4 pax", i: ["Camping Tents", "Fishing Equipment", "Meal", "Water", "GoPro Pics & Vids"] },
-    { n: "Whale Shark Trip", f: "img/experience/shark.webp", c: "trips", d: "7 hr", g: 160, note: "Min 8 pax", i: ["Snorkel Gear", "Water", "Meal", "Towel", "Guide", "GoPro Pics & Vids"], feat: true },
-    { n: "Hanifaru Bay Manta", c: "trips", d: "8 hr", g: 200, note: "Min 4 pax", i: ["Snorkel Gear", "Water", "Meal", "Towel", "Guide", "GoPro Pics & Vids"] }
-  ];
+  var DATA = window.DHK_ACTIVITIES || [];
 
   var clock = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   var group = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3.2 3.2 0 010 5.6M18 14.4c1.8.8 3 2.6 3 5.6"/></svg>';
@@ -98,9 +70,9 @@
 
   function slug(n) { return n.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 
-  // Temporary placeholder (shown only until img/activities/<slug>.webp exists)
+  // Temporary placeholder (shown only until img/experience/<slug>.webp exists)
   function placeholder(a) {
-    var p = PAL[a.c], f = "img/activities/" + slug(a.n) + ".webp";
+    var p = PAL[a.c], f = "img/experience/" + slug(a.n) + ".webp";
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + p[0] + '"/><stop offset="1" stop-color="' + p[1] + '"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3"><path d="M0 330q100-40 200 0t200 0 200 0 200 0"/><path d="M0 380q100-40 200 0t200 0 200 0 200 0"/><path d="M0 430q100-40 200 0t200 0 200 0 200 0"/></g><text x="400" y="190" text-anchor="middle" font-family="Georgia,serif" font-size="46" fill="#fff" fill-opacity=".9">' + a.n.replace(/&/g, "&amp;") + '</text><text x="400" y="235" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" fill="#fff" fill-opacity=".6">' + f + '</text></svg>';
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
@@ -114,26 +86,19 @@
         return '<div class="ar-tier' + (k === 2 ? " is-best" : "") + '"><small>' + labels[k] + "</small><b>$" + v + "</b></div>";
       }).join("") + "</div>";
     }
-    return '<div class="ar-tiers ar-tiers-solo"><div class="ar-tier is-best"><small>Group rate' + (a.gl ? " · per hour" : " · per person") + "</small><b>$" + a.g + "</b></div></div>";
+    return '<div class="ar-tiers ar-tiers-solo"><div class="ar-tier is-best"><small>' + (/Min/i.test(a.note || "") ? "Group rate" : "Rate") + (a.gl ? " · per hour" : " · per person") + "</small><b>$" + a.g + "</b></div></div>";
   }
 
-  function card(a, forceImg) {
+  // Split card: photo on the left, title + text + button on the right
+  function card(a) {
     var from = a.t ? Math.min.apply(null, a.t) : a.g;
-    var fromLabel = a.t ? "From" : (a.gl ? "Per hour" : "Per person");
-    var tiers = tiersHtml(a);
-    var img = "img/activities/" + slug(a.n) + ".webp";
-    var showImg = forceImg ? !!a.f : SHOW_IMAGES;
-    var imgSrc = forceImg && a.f ? a.f : img;
-    return '<article class="ar-card" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View details: ' + a.n + '" data-cat="' + a.c + '" data-slug="' + slug(a.n) + '">' +
-      '<div class="ar-media">' + (showImg ? '<img loading="lazy" decoding="async" src="' + imgSrc + '" alt="' + a.n + '" />' : "") +
-      (a.b ? '<span class="ar-badge">' + a.b + "</span>" : "") +
-      '<div class="ar-cap"><div class="ar-cap-l"><h3>' + a.n + '</h3><span class="ar-sub">' + clock + a.d + (a.note ? '<span class="ar-note-inline"> &nbsp;·&nbsp; ' + a.note + "</span>" : "") + '</span></div>' +
-      '<div class="ar-cap-r"><em>' + fromLabel + "</em>" + price(from) + "</div></div></div>" +
-      '<div class="ar-body">' + tiers +
-      '<ul class="ar-incl" aria-label="Included">' + a.i.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" +
-      '</div>' +
-      '<span class="ar-more" aria-hidden="true">View details <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>' +
-      "</article>";
+    var unit = a.gl ? "per hour" : "per person";
+    return '<article class="xp-card" data-cat="' + a.c + '" data-slug="' + slug(a.n) + '">' +
+      '<div class="xp-media"><img loading="lazy" decoding="async" src="' + (a.f || "img/experience/" + slug(a.n) + ".webp") + '" alt="' + a.n + '" /></div>' +
+      '<div class="xp-body"><h3>' + a.n + '</h3><p>' + a.x + '</p>' +
+      '<span class="xp-meta">' + (a.t ? "From " : "") + '<strong>$' + from + '</strong> ' + unit + '</span>' +
+      '<span class="xp-time">' + clock + (a.d === "Per hour" ? "Hourly" : a.d) + (a.note ? " · " + a.note : "") + '</span>' +
+      '<a class="xp-btn" href="activity.html?a=' + slug(a.n) + '" aria-label="More details: ' + a.n + '">More Details</a></div></article>';
   }
 
   // Compact "package card" — just the photo with a category badge and a
@@ -143,10 +108,9 @@
   function previewCard(a) {
     var from = a.t ? Math.min.apply(null, a.t) : a.g;
     var fromLabel = a.t ? "From" : (a.gl ? "Per hour" : "Per person");
-    var imgSrc = a.f || ("img/activities/" + slug(a.n) + ".webp");
-    return '<article class="ar-card ar-card-preview" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View details: ' + a.n + '" data-cat="' + a.c + '" data-slug="' + slug(a.n) + '">' +
+    var imgSrc = a.f || ("img/experience/" + slug(a.n) + ".webp");
+    return '<article class="ar-card ar-card-preview" role="link" tabindex="0" aria-label="View details: ' + a.n + '" data-cat="' + a.c + '" data-slug="' + slug(a.n) + '">' +
       '<div class="ar-media">' + (a.f ? '<img loading="lazy" decoding="async" src="' + imgSrc + '" alt="' + a.n + '" />' : "") +
-      '<span class="ar-badge">' + CAT_NAME[a.c] + '</span>' +
       '<div class="ar-cap"><div class="ar-cap-l"><h3>' + a.n + '</h3>' +
       '<div class="ar-cap-price"><em>' + fromLabel + '</em>' + price(from) + '<span class="ar-per">' + (a.gl ? "/hr" : "/person") + '</span></div>' +
       '<span class="ar-sub">' + clock + a.d + '</span></div></div></div>' +
@@ -154,34 +118,27 @@
   }
 
   root.innerHTML =
-    '<div class="ar-tabs-wrap"><div class="ar-tabs" role="tablist" aria-label="Activity categories"><span class="ar-ind" aria-hidden="true"></span>' +
-    CATS.map(function (c, k) { return '<button type="button" role="tab" class="ar-tab' + (k === 0 ? " is-active" : "") + '" data-cat="' + c.id + '" aria-selected="' + (k === 0) + '" aria-label="' + (c.full || c.label) + '" title="' + (c.full || c.label) + '"><span class="ar-tab-ico">' + catIcon(c.id) + '</span><span class="ar-tab-txt">' + c.label + "</span></button>"; }).join("") +
-    "</div></div>" +
-    '<p class="ar-cat-label" aria-live="polite">' + (CATS[0].full || CATS[0].label) + "</p>" +
-    '<div class="ar-grid">' + DATA.map(function (a) { return card(a); }).join("") + "</div>" +
+    '<div class="ar-grid xp-grid">' + DATA.map(card).join("") + "</div>" +
     '<p class="ar-note">All rates are in US dollars, per person, and subject to a 10% service charge.</p>';
 
   // temporary placeholder if the real photo is not uploaded yet
   var byName = {}; DATA.forEach(function (a) { byName[slug(a.n)] = a; });
-  root.querySelectorAll(".ar-card img").forEach(function (im) {
-    // 1) img/activities/<slug>.webp  ->  2) existing site photo (f)  ->  3) empty frame
+  root.querySelectorAll(".xp-card img").forEach(function (im) {
+    // 1) same photo as the homepage (f), or img/experience/<slug>.webp if no f  ->  2) img/experience/<slug>.webp  ->  3) empty frame
+    // lazy images stay at opacity:0 until they get .is-loaded (style.css);
+    // these cards are built after the page scripts that normally add it
+    im.addEventListener("load", function () { im.classList.add("is-loaded"); });
     var stage = 0;
     im.addEventListener("error", function () {
-      var a = byName[im.closest(".ar-card").getAttribute("data-slug")];
+      var a = byName[im.closest(".xp-card").getAttribute("data-slug")];
       stage++;
-      if (stage === 1 && a.f) im.src = a.f;
+      if (stage === 1 && a.f) im.src = "img/experience/" + slug(a.n) + ".webp";
       else im.remove(); // no photo yet: leave the empty frame
     });
   });
 
-  var tabs = root.querySelector(".ar-tabs"), ind = root.querySelector(".ar-ind"), cards = [].slice.call(root.querySelectorAll(".ar-card"));
+  var cards = [].slice.call(root.querySelectorAll(".xp-card"));
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  function moveInd(btn) {
-    ind.style.width = btn.offsetWidth + "px";
-    ind.style.transform = "translateX(" + btn.offsetLeft + "px)";
-    if (tabs.scrollWidth > tabs.clientWidth) tabs.scrollTo({ left: btn.offsetLeft - 16, behavior: "smooth" });
-  }
 
   function count(el) {
     var end = +el.getAttribute("data-count");
@@ -209,104 +166,16 @@
   function observeAll() { cards.forEach(function (c) { if (io) io.observe(c); else show(c, 0); }); }
   observeAll();
 
-  tabs.addEventListener("click", function (e) {
-    var b = e.target.closest(".ar-tab"); if (!b || b.classList.contains("is-active")) return;
-    tabs.querySelectorAll(".ar-tab").forEach(function (x) { var on = x === b; x.classList.toggle("is-active", on); x.setAttribute("aria-selected", on); });
-    moveInd(b);
-    var capEl = root.querySelector(".ar-cat-label"); if (capEl) capEl.textContent = b.getAttribute("aria-label");
-    var cat = b.getAttribute("data-cat"), n = 0;
-    cards.forEach(function (c) {
-      if (io) io.unobserve(c);
-      c.classList.remove("is-in");
-      c.hidden = !(cat === "all" || c.getAttribute("data-cat") === cat);
-    });
-    void root.offsetWidth;
-    cards.forEach(function (c) { if (!c.hidden) show(c, (n++) * 80); });
-  });
-
-  // Deep link from the homepage "Browse Activities" tiles: ?cat=snorkel#activity-rates
-  // selects that category tab on load instead of defaulting to "All".
-  var wantCat = new URLSearchParams(window.location.search).get("cat");
-  if (wantCat) {
-    var wantBtn = tabs.querySelector('.ar-tab[data-cat="' + wantCat + '"]');
-    if (wantBtn) wantBtn.click();
+  /* ---------- Details open on their own page (activity.html) ---------- */
+  function openFromCard(c) {
+    document.body.classList.add("is-leaving");
+    setTimeout(function () { window.location.href = "activity.html?a=" + c.getAttribute("data-slug"); }, 260);
   }
-
-  var first = tabs.querySelector(".is-active");
-  requestAnimationFrame(function () { moveInd(first); });
-  window.addEventListener("resize", function () { moveInd(tabs.querySelector(".is-active")); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { moveInd(tabs.querySelector(".is-active")); });
-
-  /* ---------- Details modal (opens when a card is tapped/clicked) ---------- */
-  var WA = "9609898130";
-  var modal = document.createElement("div");
-  modal.className = "ar-modal";
-  modal.setAttribute("role", "dialog");
-  modal.setAttribute("aria-modal", "true");
-  modal.setAttribute("aria-hidden", "true");
-  modal.innerHTML = '<div class="ar-modal-backdrop" data-close></div><div class="ar-modal-panel" tabindex="-1"></div>';
-  document.body.appendChild(modal);
-  var panel = modal.querySelector(".ar-modal-panel"), lastFocus = null;
-
-  function openModal(a, from) {
-    var lab = a.t ? "From" : (a.gl ? "Per hour" : "Per person");
-    var msg = "Hi Dhaankolhu Rasdhoo, I'd like to book the " + a.n + " activity.";
-    var arrow = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-    panel.innerHTML =
-      '<button type="button" class="ar-modal-x" data-close aria-label="Close">' +
-        '<svg class="ico-x" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
-        '<svg class="ico-back" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>' +
-      '<div class="ar-modal-scroll">' +
-        '<div class="ar-modal-media"><span class="ar-modal-ph">' + catIcon(a.c) + '</span><img alt="' + a.n + '" decoding="async" />' +
-          '<div class="ar-modal-head"><span class="ar-modal-cat">' + CAT_NAME[a.c] + '</span><h3>' + a.n + '</h3>' +
-          '<span class="ar-sub">' + clock + a.d + (a.note ? " &nbsp;·&nbsp; " + a.note : "") + '</span></div></div>' +
-        '<div class="ar-modal-body">' +
-          '<p class="ar-modal-label">Rates <em>· ' + lab + ' $' + (a.t ? Math.min.apply(null, a.t) : a.g) + '</em></p>' + tiersHtml(a) +
-          '<p class="ar-modal-label">What\'s included</p>' +
-          '<ul class="ar-incl">' + a.i.map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ul>' +
-          '<p class="ar-modal-note">Rates are in US dollars, per person, and subject to a 10% service charge.</p>' +
-        '</div>' +
-      '</div>' +
-      '<div class="ar-modal-foot"><a class="ar-book ar-modal-book" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">Book on WhatsApp ' + arrow + '</a></div>';
-
-    // photo: img/activities/<slug>.webp -> site photo (f) -> gradient + icon placeholder
-    var im = panel.querySelector(".ar-modal-media img"), stage = 0;
-    im.addEventListener("error", function () { stage++; if (stage === 1 && a.f) im.src = a.f; else im.remove(); });
-    im.src = "img/activities/" + slug(a.n) + ".webp";
-
-    lastFocus = from || document.activeElement;
-    modal.classList.add("is-open");
-    modal.setAttribute("aria-hidden", "false");
-    document.documentElement.classList.add("ar-modal-lock");
-    panel.querySelector(".ar-modal-scroll").scrollTop = 0;
-    panel.focus({ preventScroll: true });
-  }
-
-  function closeModal() {
-    if (!modal.classList.contains("is-open")) return;
-    modal.classList.remove("is-open");
-    modal.setAttribute("aria-hidden", "true");
-    document.documentElement.classList.remove("ar-modal-lock");
-    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
-  }
-
-  modal.addEventListener("click", function (e) { if (e.target.closest("[data-close]")) closeModal(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
-
-  function openFromCard(c) { var a = byName[c.getAttribute("data-slug")]; if (a) openModal(a, c); }
-  root.querySelector(".ar-grid").addEventListener("click", function (e) {
-    var c = e.target.closest(".ar-card"); if (c) openFromCard(c);
-  });
-  root.querySelector(".ar-grid").addEventListener("keydown", function (e) {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    var c = e.target.closest(".ar-card"); if (!c) return;
-    e.preventDefault(); openFromCard(c);
-  });
 
   /* ---------- Homepage "Experience" teaser: a horizontal, scroll-snap
      carousel of a curated set of activity-rate cards (DATA items flagged
      feat: true), reusing the exact same card markup/styling and the same
-     details modal as the full Activity Rates grid above — single source
+     details page as the full Activity Rates grid above — single source
      of truth, no separate content to keep in sync. ---------- */
   var expTrack = document.getElementById("experience-rates-track");
   if (expTrack) {
@@ -362,7 +231,7 @@
     // later while sliding left/right.
     var expCards = [].slice.call(expTrack.querySelectorAll(".ar-card"));
     function expRevealAll() {
-      expCards.forEach(function (c, k) { show(c, Math.min(k, 4) * 90); });
+      expCards.forEach(function (c, k) { show(c, 150 + Math.min(k, 3) * 240); });
     }
     var expIo = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
       if (es.some(function (e) { return e.isIntersecting; })) { expRevealAll(); expIo.disconnect(); }
@@ -526,11 +395,72 @@
     update();
   }
 
-  function revealAll() { cards.forEach(function (c, k) { c.style.setProperty("--d", Math.min(k, 4) * 90 + "ms"); c.classList.add("is-in"); }); }
+  function revealAll() { cards.forEach(function (c, k) { c.style.setProperty("--d", 150 + Math.min(k, 3) * 240 + "ms"); c.classList.add("is-in"); }); }
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (es) {
       if (es.some(function (e) { return e.isIntersecting; })) { revealAll(); io.disconnect(); }
     }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
     cards.forEach(function (c) { io.observe(c); });
   } else { revealAll(); }
+})();
+
+
+/* ---------- Mobile auto-play for the homepage carousels ----------
+   Experience (#experience-rates-track) and Accommodation (#rooms-track):
+   on phones/tablets (<= 900px) the carousel advances one card every few
+   seconds and loops back to the first card after the last. It pauses while
+   the visitor is touching/swiping or pressing the arrows (and for a few
+   seconds afterwards), while the carousel is off-screen, and while the tab
+   is hidden. Skipped entirely for "reduce motion". Desktop is unchanged. */
+(function () {
+  var INTERVAL = 4000;      // ms between slides
+  var RESUME_AFTER = 6000;  // ms of calm after the visitor interacts
+  var mobile = window.matchMedia("(max-width: 900px)");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) return;
+
+  function autoPlay(track) {
+    if (!track || !window.arSlideBy) return;
+    var inView = false, resumeAt = 0;
+    function hold(ms) { resumeAt = Date.now() + (ms || RESUME_AFTER); }
+
+    ["touchstart", "pointerdown", "wheel", "focusin"].forEach(function (ev) {
+      track.addEventListener(ev, function () { hold(); }, { passive: true });
+    });
+    var wrap = track.closest(".ar-carousel-wrap") || track.parentNode;
+    [].forEach.call(wrap.querySelectorAll(".ar-carousel-arrow"), function (b) {
+      b.addEventListener("click", function () { hold(); });
+    });
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        inView = es.some(function (e) { return e.isIntersecting; });
+      }, { threshold: 0.4 }).observe(track);
+    } else { inView = true; }
+
+    function stepSize() {
+      var first = track.querySelector(".ar-card");
+      if (!first) return 0;
+      var cs = getComputedStyle(track);
+      var gap = parseFloat(cs.columnGap || cs.gap || "0") || 0;
+      return first.getBoundingClientRect().width + gap;   // exactly one card
+    }
+
+    window.setInterval(function () {
+      if (!mobile.matches || !inView || document.hidden) return;
+      if (Date.now() < resumeAt) return;
+      var max = track.scrollWidth - track.clientWidth;
+      if (max <= 2) return;                                  // nothing to scroll
+      var w = stepSize();
+      if (!w) return;
+      if (track.scrollLeft >= max - 4) {
+        window.arSlideBy(track, -max);                        // loop back to the first card
+      } else {
+        window.arSlideBy(track, w);                           // next card
+      }
+    }, INTERVAL);
+  }
+
+  autoPlay(document.getElementById("experience-rates-track"));
+  autoPlay(document.getElementById("rooms-track"));
 })();

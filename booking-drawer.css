@@ -1,0 +1,140 @@
+/* ==========================================================================
+   Booking drawer — every "Book now" link drops this sheet down from the top,
+   with a layered, gently moving water-wave edge. Content is book-now.html
+   loaded in embed mode (?embed=1), so the form logic lives in one place.
+   ========================================================================== */
+.bd-root { position: fixed; inset: 0; z-index: 9000; visibility: hidden; pointer-events: none; transition: visibility 0s linear .82s; }
+.bd-root.is-open { visibility: visible; pointer-events: auto; transition-delay: 0s; }
+html.bd-lock, html.bd-lock body { overflow: hidden !important; }
+
+.bd-backdrop { position: absolute; inset: 0; background: rgba(8, 38, 44, .5); opacity: 0; transition: opacity .48s ease; cursor: pointer; }
+.bd-root.is-open .bd-backdrop { opacity: 1; }
+
+.bd-sheet {
+  --bd-bg: #fffcf3;
+  position: absolute; top: 0; left: 0; right: 0;
+  height: min(calc(100dvh - 64px), 780px);
+  background: var(--bd-bg);
+  transform: translate3d(0, -112%, 0);
+  transition: transform .82s cubic-bezier(.16, 1, .3, 1);
+  will-change: transform;
+  box-shadow: 0 24px 60px rgba(8, 38, 44, .28);
+}
+.bd-root.is-open .bd-sheet { transform: translate3d(0, 0, 0); }
+
+.bd-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--bd-bg); }
+
+.bd-close {
+  position: absolute; top: 14px; right: 28px; z-index: 3;
+  width: 34px; height: 34px; padding: 0; display: grid; place-items: center;
+  border: 1px solid rgba(23, 35, 42, .12); border-radius: 50%; background: #fff; color: #17232a; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(23, 35, 42, .14); transition: transform .2s ease, background .2s ease;
+}
+.bd-close:hover { transform: rotate(90deg); background: #f4f0e8; }
+.bd-close svg { width: 14px; height: 14px; }
+
+/* water waves hanging off the bottom edge */
+.bd-waves { position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 54px; overflow: hidden; pointer-events: none; }
+.bd-wave { position: absolute; left: 0; top: 0; height: 100%; width: calc(100% + 1200px); background-repeat: repeat-x; background-size: 1200px 100%; transform: translate3d(0, -18px, 0); transition: transform .9s cubic-bezier(.22, 1, .36, 1); }
+.bd-wave-1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath fill='%230b6e70' fill-opacity='.28' d='M0 0H1200V34Q1100 62 1000 34T800 34T600 34T400 34T200 34T0 34Z'/%3E%3C/svg%3E"); }
+.bd-wave-2 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath fill='%23b98f5a' fill-opacity='.38' d='M0 0H1200V28Q1100 -2 1000 28T800 28T600 28T400 28T200 28T0 28Z'/%3E%3C/svg%3E"); }
+.bd-wave-3 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath fill='%23fffcf3' d='M0 0H1200V22Q1100 48 1000 22T800 22T600 22T400 22T200 22T0 22Z'/%3E%3C/svg%3E"); }
+.bd-root.is-open .bd-wave { transform: translate3d(0, 0, 0); }
+.bd-root.is-open .bd-wave-1 { transition-delay: .18s; animation: bd-flow 9s linear infinite; }
+.bd-root.is-open .bd-wave-2 { transition-delay: .1s; animation: bd-flow 6.5s linear infinite reverse; }
+.bd-root.is-open .bd-wave-3 { transition-delay: .02s; animation: bd-flow 11s linear infinite; }
+@keyframes bd-flow { from { translate: 0 0; } to { translate: -1200px 0; } }
+
+@media (max-width: 640px) {
+  .bd-sheet { height: calc(100dvh - 56px); }
+  .bd-close { top: 10px; right: 12px; }
+  .bd-waves { height: 42px; }
+  .bd-wave { background-size: 800px 100%; width: calc(100% + 800px); }
+  @keyframes bd-flow { from { translate: 0 0; } to { translate: -800px 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bd-sheet, .bd-root.is-open .bd-sheet { transition-duration: .01s; }
+  .bd-root.is-open .bd-wave { animation: none; }
+}
+
+/* ==========================================================================
+   CLOSE "X" — iisang style sa lahat: simple dark circle + white X.
+   Walang brass ring/glow, walang rotate. Hover = bahagyang gaan lang ng kulay.
+   ========================================================================== */
+.booking-close, .excursion-gallery-close, .gallery-full-close, .highlight-expand-close,
+.ar-modal-x, .bd-close, #room-expand-close, #highlight-expand-close {
+  background: #17232a !important;
+  border: 0 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+  transition: background-color .25s ease !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .booking-close:hover, .excursion-gallery-close:hover, .gallery-full-close:hover, .highlight-expand-close:hover,
+  .ar-modal-x:hover, .bd-close:hover, #room-expand-close:hover, #highlight-expand-close:hover {
+    background: #2c3d45 !important;
+    color: #fff !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+}
+
+/* WhatsApp/contact toggle: static, walang rotate, walang ring */
+.contact-trigger-icon, .header-contact-trigger-icon {
+  transition: opacity .2s ease !important;
+}
+.contact-trigger-icon-close, .header-contact-trigger-icon-close {
+  transform: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.contact-bubbles.is-open .contact-trigger-icon-close, .header-contact-bubbles.is-open .header-contact-trigger-icon-close {
+  transform: none !important;
+}
+.contact-trigger-icon-open, .header-contact-trigger-icon-open,
+.contact-bubbles.is-open .contact-trigger-icon-open, .header-contact-bubbles.is-open .header-contact-trigger-icon-open {
+  transform: none !important;
+}
+
+/* straight edge — walang wave sa ilalim ng drawer */
+.bd-waves { display: none !important; }
+
+/* Full-screen booking form — sakop na ang buong screen, walang puwang sa ibaba */
+.bd-sheet,
+.bd-root.is-open .bd-sheet,
+.bd-sheet[style] {
+  height: 100vh !important;
+  height: 100dvh !important;
+  box-shadow: none;
+}
+@media (max-width: 640px) {
+  .bd-sheet { height: 100vh !important; height: 100dvh !important; }
+}
+
+/* photo viewer nakabukas sa loob ng form — itago ang X at wave ng drawer */
+.bd-root.viewer-open .bd-close,
+.bd-root.viewer-open .bd-waves {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* no X on the "Send this on WhatsApp" screen */
+.bd-root.send-screen .bd-close { display: none; }
+
+/* ---- "Leave your inquiry?" confirm popup (centred on screen) ---- */
+.bd-confirm { position: fixed; inset: 0; z-index: 9100; display: grid; place-items: center; padding: 20px; background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
+.bd-confirm.is-open { opacity: 1; visibility: visible; transition-delay: 0s; }
+.bd-confirm-card { width: min(100%, 380px); padding: 28px 26px 22px; background: #fffcf3; border: 1px solid #e3dccb; border-radius: 16px; box-shadow: 0 24px 60px rgba(23, 35, 42, .18); text-align: center; transform: translateY(14px) scale(.96); transition: transform .38s cubic-bezier(.22, 1, .36, 1); }
+.bd-confirm.is-open .bd-confirm-card { transform: none; }
+.bd-confirm-card h3 { margin: 0 0 8px; font: 700 1.2rem "Playfair Display", Georgia, serif; color: #17232a; }
+.bd-confirm-card p { margin: 0 0 22px; font: 400 .85rem/1.55 "DM Sans", Arial, sans-serif; color: #5d676c; }
+.bd-confirm-actions { display: flex; gap: 10px; }
+.bd-confirm-actions button { flex: 1; min-height: 44px; padding: 0 16px; border-radius: 10px; font: 700 .72rem "DM Sans", Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .18s ease, transform .15s ease, border-color .18s ease; }
+.bd-confirm-actions button:active { transform: scale(.97); }
+.bd-confirm-discard { border: 1px solid #d9d3c4; background: #fff; color: #b3382e; }
+.bd-confirm-discard:hover { background: #fbeceb; border-color: #e6b8b3; }
+.bd-confirm-keep { border: 1px solid #ba8d5c; background: #ba8d5c; color: #fff; }
+.bd-confirm-keep:hover { background: #a37b47; }
+@media (prefers-reduced-motion: reduce) { .bd-confirm, .bd-confirm-card { transition: none; } }

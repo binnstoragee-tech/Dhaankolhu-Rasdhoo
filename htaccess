@@ -1,5 +1,8 @@
-# Clean URLs (Apache): /offers -> offers.html, hides ".html"
+# Clean URLs (Apache): /experience -> experience.html, hides ".html"
 RewriteEngine On
+
+# old /offers URL -> /experience
+RewriteRule ^offers(\.html)?/?$ /experience [R=301,L]
 
 # /index.html -> /
 RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?] [NC]
